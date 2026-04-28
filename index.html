@@ -1,0 +1,2502 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DataStream API · VeloX Data</title>
+<meta name="description" content="DataStream API documentation — bulk sync, GraphQL, webhooks, and real-time endpoints for dental practice data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root,[data-theme="dark"]{
+  --bg:#0A1612;
+  --bg-elev:#0E1F1A;
+  --bg-elev-2:#122922;
+  --bg-code:#06100D;
+  --border:#1E2D27;
+  --border-strong:#2A3F36;
+  --text:#FFFFFF;
+  --text-body:#D4DDD8;
+  --text-muted:#8A958F;
+  --text-faint:#5C6964;
+  --accent:#A6F25C;
+  --accent-soft:rgba(166,242,92,.12);
+  --accent-strong:#8FE03C;
+  --accent2:#4FC3F7;
+  --accent2-soft:rgba(79,195,247,.12);
+  --rose:#FF6B6B;
+  --rose-soft:rgba(255,107,107,.12);
+  --amber:#FFB454;
+  --amber-soft:rgba(255,180,84,.12);
+  --shadow:0 1px 0 rgba(255,255,255,.02),0 8px 24px rgba(0,0,0,.4);
+  --radius:10px;
+  --radius-sm:6px;
+}
+[data-theme="light"]{
+  --bg:#FAFBFA;
+  --bg-elev:#FFFFFF;
+  --bg-elev-2:#F2F5F3;
+  --bg-code:#0E1F1A;
+  --border:#E2E8E4;
+  --border-strong:#CBD5CE;
+  --text:#0A1612;
+  --text-body:#1E2D27;
+  --text-muted:#5C6964;
+  --text-faint:#8A958F;
+  --accent:#3FB048;
+  --accent-soft:rgba(63,176,72,.10);
+  --accent-strong:#2E9438;
+  --accent2:#0288D1;
+  --accent2-soft:rgba(2,136,209,.10);
+  --shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px rgba(0,0,0,.06);
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;background:var(--bg);color:var(--text-body);font-family:'Inter',-apple-system,BlinkMacSystemFont,sans-serif;font-size:15px;line-height:1.65;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+body{background:radial-gradient(ellipse at 0% 0%,#0F2A22 0%,var(--bg) 60%) fixed}
+[data-theme="light"] body{background:var(--bg)}
+h1,h2,h3,h4,h5{font-family:'Sora','Inter',sans-serif;color:var(--text);font-weight:700;letter-spacing:-.01em;margin:0}
+h1{font-size:38px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px}
+h2{font-size:26px;line-height:1.25;margin:56px 0 14px;padding-top:8px;scroll-margin-top:80px}
+h3{font-size:19px;line-height:1.3;margin:32px 0 10px;scroll-margin-top:80px;font-weight:600}
+h4{font-size:15px;line-height:1.4;margin:20px 0 8px;font-weight:600;color:var(--text)}
+p{margin:0 0 14px}
+a{color:var(--accent2);text-decoration:none;border-bottom:1px solid transparent;transition:border-color .15s,color .15s}
+a:hover{color:var(--accent);border-bottom-color:var(--accent)}
+code{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:.875em;background:var(--bg-elev-2);color:var(--accent);padding:2px 6px;border-radius:4px;border:1px solid var(--border);white-space:nowrap}
+pre{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace;font-size:13px;line-height:1.6;background:var(--bg-code);color:#D4DDD8;border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px 16px;overflow-x:auto;margin:0}
+pre code{background:transparent;border:0;padding:0;color:inherit;white-space:pre;font-size:inherit}
+hr{border:0;border-top:1px solid var(--border);margin:32px 0}
+
+/* Top nav */
+.topnav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(10,22,18,.78);border-bottom:1px solid var(--border);height:60px;display:flex;align-items:center;padding:0 22px;gap:16px}
+[data-theme="light"] .topnav{background:rgba(250,251,250,.85)}
+.brand{display:flex;align-items:center;gap:10px;font-family:'Sora',sans-serif;font-weight:700;color:var(--text);font-size:15px;letter-spacing:.01em;text-decoration:none;border:0}
+.brand:hover{color:var(--text);border:0}
+.brand-mark{width:28px;height:28px;display:flex;align-items:center;justify-content:center}
+.brand-mark svg{width:100%;height:100%}
+.brand .x{background:linear-gradient(120deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800}
+.brand-sub{color:var(--text-muted);font-weight:500;margin-left:6px;font-size:13px;font-family:'Inter',sans-serif}
+.search{flex:1;max-width:480px;margin-left:auto;position:relative}
+.search input{width:100%;height:38px;padding:0 14px 0 38px;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:13.5px;outline:none;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:var(--text-faint)}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--text-faint);width:16px;height:16px}
+.search-results{position:absolute;top:44px;left:0;right:0;background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius-sm);box-shadow:var(--shadow);max-height:420px;overflow-y:auto;display:none;z-index:60}
+.search-results.open{display:block}
+.search-results a{display:block;padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text-body);font-size:13px;border-radius:0}
+.search-results a:hover{background:var(--bg-elev-2);color:var(--accent)}
+.search-results a:last-child{border-bottom:0}
+.search-results .sr-section{font-size:11px;color:var(--text-faint);text-transform:uppercase;letter-spacing:.06em;font-weight:500}
+.nav-actions{display:flex;align-items:center;gap:6px;margin-left:6px}
+.nav-btn{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:var(--radius-sm);background:transparent;border:1px solid var(--border);color:var(--text-muted);cursor:pointer;transition:all .15s}
+.nav-btn:hover{color:var(--text);border-color:var(--border-strong);background:var(--bg-elev)}
+.nav-btn svg{width:16px;height:16px}
+.nav-cta{padding:0 14px;height:38px;font-family:'Sora',sans-serif;font-size:13px;font-weight:600;display:inline-flex;align-items:center;gap:6px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:var(--radius-sm);text-decoration:none;transition:all .15s}
+.nav-cta:hover{background:var(--accent-soft);color:var(--accent);border-color:var(--accent)}
+.menu-toggle{display:none}
+
+/* Layout */
+.layout{display:grid;grid-template-columns:280px minmax(0,1fr) 240px;max-width:1480px;margin:0 auto;align-items:start}
+.sidebar{position:sticky;top:60px;height:calc(100vh - 60px);overflow-y:auto;padding:24px 8px 40px 22px;border-right:1px solid var(--border)}
+.sidebar::-webkit-scrollbar{width:6px}
+.sidebar::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+.sb-section{margin-bottom:18px}
+.sb-title{font-family:'Sora',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);padding:8px 10px 4px;display:flex;align-items:center;justify-content:space-between;cursor:pointer;user-select:none}
+.sb-title:hover{color:var(--text-muted)}
+.sb-title .chev{transition:transform .2s;width:12px;height:12px}
+.sb-section.collapsed .chev{transform:rotate(-90deg)}
+.sb-section.collapsed .sb-list{display:none}
+.sb-list{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:1px}
+.sb-list a{display:flex;align-items:center;gap:8px;padding:6px 10px;font-size:13.5px;color:var(--text-body);border-radius:var(--radius-sm);border:0;transition:all .12s}
+.sb-list a:hover{background:var(--bg-elev);color:var(--text)}
+.sb-list a.active{background:var(--accent-soft);color:var(--accent)}
+.sb-list a.sub{padding-left:22px;font-size:13px;color:var(--text-muted)}
+.sb-list a.sub:hover{color:var(--text-body)}
+.sb-list a.sub.active{color:var(--accent)}
+.sb-method{font-family:'JetBrains Mono',monospace;font-size:9.5px;font-weight:600;letter-spacing:.04em;padding:2px 5px;border-radius:3px;border:1px solid;text-transform:uppercase;flex-shrink:0;width:34px;text-align:center}
+.sb-method.get{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.sb-method.post{color:var(--accent2);border-color:var(--accent2);background:var(--accent2-soft)}
+.sb-method.del{color:var(--rose);border-color:var(--rose);background:var(--rose-soft)}
+
+/* Main content */
+.content{padding:40px 44px 120px;min-width:0}
+.content section{margin-bottom:48px}
+.content section > h2:first-child{margin-top:0}
+.content ul,.content ol{margin:0 0 14px;padding-left:22px}
+.content li{margin-bottom:6px}
+.content table{width:100%;border-collapse:collapse;font-size:13.5px;margin:14px 0;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.content th{text-align:left;font-family:'Sora',sans-serif;font-weight:600;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--text-muted);background:var(--bg-elev);padding:10px 14px;border-bottom:1px solid var(--border)}
+.content td{padding:10px 14px;border-bottom:1px solid var(--border);vertical-align:top}
+.content tr:last-child td{border-bottom:0}
+.content tr:nth-child(even) td{background:rgba(255,255,255,.012)}
+[data-theme="light"] .content tr:nth-child(even) td{background:rgba(0,0,0,.02)}
+.content td.col-name,.content td.col-type{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);white-space:nowrap}
+.content td.col-type{color:var(--accent2)}
+.content td.col-desc{color:var(--text-body)}
+.content td.col-desc a{font-family:'JetBrains Mono',monospace;font-size:.92em}
+
+/* Hero */
+.hero{padding:8px 0 32px;border-bottom:1px solid var(--border);margin-bottom:8px}
+.hero-eyebrow{font-family:'Sora',sans-serif;font-size:12px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+.hero h1{font-size:44px;font-weight:800}
+.hero p{color:var(--text-muted);font-size:16px;max-width:680px;margin-top:8px}
+.hero-meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:20px}
+.hero-meta .pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border:1px solid var(--border);border-radius:99px;font-size:12px;color:var(--text-muted);background:var(--bg-elev)}
+.hero-meta .pill svg{width:12px;height:12px;color:var(--accent)}
+
+/* Method badge */
+.badge{display:inline-flex;align-items:center;font-family:'JetBrains Mono',monospace;font-size:11px;font-weight:600;letter-spacing:.05em;padding:3px 8px;border-radius:4px;border:1px solid;text-transform:uppercase;line-height:1}
+.badge.get{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.badge.post{color:var(--accent2);border-color:var(--accent2);background:var(--accent2-soft)}
+.badge.del{color:var(--rose);border-color:var(--rose);background:var(--rose-soft)}
+.badge.put{color:var(--amber);border-color:var(--amber);background:var(--amber-soft)}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:11px;font-family:'Sora',sans-serif;font-weight:600;letter-spacing:.03em;border:1px solid var(--border-strong);color:var(--text-muted);background:var(--bg-elev);text-transform:uppercase}
+.tag.dentrix{color:var(--amber);border-color:rgba(255,180,84,.4);background:var(--amber-soft)}
+.tag.denticon{color:var(--accent2);border-color:rgba(79,195,247,.4);background:var(--accent2-soft)}
+.tag.opendental{color:#C792EA;border-color:rgba(199,146,234,.4);background:rgba(199,146,234,.12)}
+.tag.eaglesoft{color:var(--accent);border-color:rgba(166,242,92,.4);background:var(--accent-soft)}
+.tag.deprecated{color:var(--rose);border-color:rgba(255,107,107,.4);background:var(--rose-soft)}
+.tag.protected{color:var(--amber);border-color:rgba(255,180,84,.4);background:var(--amber-soft)}
+
+/* Endpoint */
+.endpoint{margin:48px 0;padding-top:8px}
+.endpoint-head{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-bottom:6px}
+.endpoint-head .badge{font-size:12px;padding:4px 10px}
+.endpoint-path{font-family:'JetBrains Mono',monospace;font-size:18px;font-weight:600;color:var(--text);letter-spacing:-.005em}
+.endpoint-tagline{color:var(--text-muted);font-size:14.5px;margin-bottom:18px}
+.endpoint-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:start}
+.endpoint-grid .prose>:first-child{margin-top:0}
+.endpoint-grid .code-col{position:sticky;top:80px}
+@media(max-width:1100px){.endpoint-grid{grid-template-columns:1fr}.endpoint-grid .code-col{position:static}}
+
+/* Code block w/ tabs + copy */
+.codeblock{background:var(--bg-code);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;margin:14px 0}
+.codeblock-head{display:flex;align-items:center;justify-content:space-between;padding:8px 12px 8px 14px;background:rgba(255,255,255,.02);border-bottom:1px solid var(--border)}
+[data-theme="light"] .codeblock-head{background:rgba(0,0,0,.02)}
+.codeblock-tabs{display:flex;gap:2px}
+.codeblock-tabs button{background:transparent;border:0;color:var(--text-faint);font-family:'JetBrains Mono',monospace;font-size:11.5px;padding:5px 10px;border-radius:4px;cursor:pointer;font-weight:500;transition:all .12s}
+.codeblock-tabs button:hover{color:var(--text-muted);background:rgba(255,255,255,.04)}
+.codeblock-tabs button.active{color:var(--accent);background:var(--accent-soft)}
+.codeblock-label{font-family:'JetBrains Mono',monospace;font-size:11.5px;color:var(--text-faint);font-weight:500}
+.copy-btn{background:transparent;border:1px solid var(--border-strong);color:var(--text-muted);width:28px;height:24px;border-radius:4px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;transition:all .15s}
+.copy-btn:hover{color:var(--accent);border-color:var(--accent)}
+.copy-btn.copied{color:var(--accent);border-color:var(--accent);background:var(--accent-soft)}
+.copy-btn svg{width:13px;height:13px}
+.codeblock pre{border:0;border-radius:0;background:transparent;padding:14px 16px}
+.codeblock-pane{display:none}
+.codeblock-pane.active{display:block}
+
+/* Callout */
+.callout{display:flex;gap:12px;padding:14px 16px;border-left:3px solid;border-radius:0 var(--radius-sm) var(--radius-sm) 0;background:var(--bg-elev);margin:18px 0;font-size:14px}
+.callout-icon{flex-shrink:0;width:18px;height:18px;margin-top:1px}
+.callout-body{flex:1;min-width:0}
+.callout-body>:first-child{margin-top:0}
+.callout-body>:last-child{margin-bottom:0}
+.callout-title{font-family:'Sora',sans-serif;font-weight:600;font-size:13px;letter-spacing:.02em;text-transform:uppercase;margin-bottom:4px}
+.callout.note{border-color:var(--accent2);background:var(--accent2-soft)}
+.callout.note .callout-icon,.callout.note .callout-title{color:var(--accent2)}
+.callout.tip{border-color:var(--accent);background:var(--accent-soft)}
+.callout.tip .callout-icon,.callout.tip .callout-title{color:var(--accent)}
+.callout.warning{border-color:var(--amber);background:var(--amber-soft)}
+.callout.warning .callout-icon,.callout.warning .callout-title{color:var(--amber)}
+.callout.important{border-color:var(--rose);background:var(--rose-soft)}
+.callout.important .callout-icon,.callout.important .callout-title{color:var(--rose)}
+
+/* Cards */
+.card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;margin:14px 0}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:18px 0}
+.feature-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;transition:border-color .15s,transform .15s}
+.feature-card:hover{border-color:var(--accent);transform:translateY(-1px)}
+.feature-card h4{font-family:'Sora',sans-serif;font-size:14px;margin:0 0 6px}
+.feature-card p{font-size:13px;color:var(--text-muted);margin:0}
+.feature-card .icon{width:28px;height:28px;border-radius:6px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center;margin-bottom:10px}
+
+/* Collection card */
+.coll{margin:10px 0;border:1px solid var(--border);border-radius:var(--radius);background:var(--bg-elev);overflow:hidden}
+.coll>summary{list-style:none;cursor:pointer;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;transition:background .12s}
+.coll>summary::-webkit-details-marker{display:none}
+.coll>summary:hover{background:var(--bg-elev-2)}
+.coll[open]>summary{border-bottom:1px solid var(--border);background:var(--bg-elev-2)}
+.coll-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.coll-name{font-family:'JetBrains Mono',monospace;font-size:14.5px;font-weight:600;color:var(--text)}
+.coll-desc{color:var(--text-muted);font-size:13px;flex:1;min-width:200px}
+.coll-meta{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.coll-body{padding:6px 18px 18px}
+.coll-rels{font-size:12.5px;color:var(--text-muted);margin-bottom:10px}
+.coll-rels strong{color:var(--text-body);font-family:'Sora',sans-serif;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;margin-right:8px}
+.coll-rels code{font-size:12px}
+.lock{display:inline-block;width:11px;height:11px;color:var(--amber);margin-right:5px;vertical-align:-1px}
+
+/* Right rail TOC */
+.toc{position:sticky;top:60px;align-self:start;padding:32px 22px 40px 8px;height:calc(100vh - 60px);overflow-y:auto;font-size:13px}
+.toc::-webkit-scrollbar{width:6px}
+.toc::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:3px}
+.toc-title{font-family:'Sora',sans-serif;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-faint);margin-bottom:10px;padding-left:10px}
+.toc ul{list-style:none;padding:0;margin:0;border-left:1px solid var(--border)}
+.toc li{margin:0}
+.toc a{display:block;padding:5px 10px 5px 12px;color:var(--text-muted);border:0;border-left:1px solid transparent;margin-left:-1px;font-size:13px;line-height:1.4;transition:all .12s}
+.toc a:hover{color:var(--text-body)}
+.toc a.active{color:var(--accent);border-left-color:var(--accent)}
+.toc a.lvl-3{padding-left:22px;font-size:12.5px}
+
+/* ERD */
+.erd{background:var(--bg-elev);border:1px solid var(--border);border-radius:var(--radius);padding:24px;margin:18px 0;overflow-x:auto}
+.erd svg{width:100%;min-width:760px;height:auto;display:block}
+
+/* Misc */
+.kbd{font-family:'JetBrains Mono',monospace;font-size:11.5px;background:var(--bg-elev-2);border:1px solid var(--border-strong);border-bottom-width:2px;border-radius:4px;padding:1px 6px;color:var(--text-body)}
+.muted{color:var(--text-muted)}
+.faint{color:var(--text-faint)}
+.mono{font-family:'JetBrains Mono',monospace}
+.divider-label{display:flex;align-items:center;gap:12px;margin:36px 0 4px;color:var(--text-faint);font-family:'Sora',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.1em;font-weight:700}
+.divider-label::before,.divider-label::after{content:"";flex:1;height:1px;background:var(--border)}
+.scrolltop{position:fixed;bottom:24px;right:24px;width:40px;height:40px;border-radius:99px;background:var(--accent);color:var(--bg);border:0;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:var(--shadow);z-index:40}
+.scrolltop.show{display:flex}
+.scrolltop:hover{background:var(--accent-strong)}
+.scrolltop svg{width:18px;height:18px}
+
+/* Responsive */
+@media(max-width:1280px){.layout{grid-template-columns:260px minmax(0,1fr)}.toc{display:none}}
+@media(max-width:900px){
+  .layout{grid-template-columns:1fr}
+  .sidebar{position:fixed;top:60px;left:0;width:280px;background:var(--bg);z-index:45;transform:translateX(-100%);transition:transform .25s;border-right:1px solid var(--border)}
+  .sidebar.open{transform:translateX(0)}
+  .menu-toggle{display:inline-flex}
+  .content{padding:24px 20px 80px}
+  h1{font-size:32px}
+  .hero h1{font-size:34px}
+}
+</style>
+</head>
+<body>
+
+<header class="topnav">
+  <button class="nav-btn menu-toggle" aria-label="Toggle navigation" id="menuToggle">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+  </button>
+  <a class="brand" href="#overview">
+    <span class="brand-mark">
+      <svg viewBox="0 0 32 32" fill="none">
+        <defs><linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#A6F25C"/><stop offset="1" stop-color="#4FC3F7"/></linearGradient></defs>
+        <path d="M8 19c-2 0-4-2-4-4 0-3 3-5 5-5 1-3 4-5 7-5 4 0 7 3 7 7 0 0 4 1 4 5 0 3-3 4-5 4z" stroke="url(#bg)" stroke-width="1.6" fill="none"/>
+        <circle cx="11" cy="14" r="1.2" fill="#A6F25C"/><circle cx="20" cy="11" r="1.2" fill="#4FC3F7"/><circle cx="22" cy="17" r="1.2" fill="#A6F25C"/><circle cx="13" cy="18" r="1.2" fill="#4FC3F7"/>
+        <path d="M11 14L20 11M20 11L22 17M22 17L13 18M13 18L11 14" stroke="#4FC3F7" stroke-width=".8" opacity=".5"/>
+      </svg>
+    </span>
+    Velo<span class="x">X</span> Data <span class="brand-sub">DataStream API</span>
+  </a>
+  <div class="search">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="searchInput" type="text" placeholder="Search endpoints, collections, fields..." autocomplete="off">
+    <div class="search-results" id="searchResults"></div>
+  </div>
+  <div class="nav-actions">
+    <button class="nav-btn" id="themeToggle" aria-label="Toggle theme" title="Toggle theme">
+      <svg id="iconMoon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      <svg id="iconSun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display:none"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+    </button>
+    <a class="nav-btn" href="https://www.veloxdata.co" target="_blank" rel="noopener" aria-label="VeloX site" title="veloxdata.co">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M7 7h10v10"/></svg>
+    </a>
+    <a class="nav-cta" href="#quickstart">Quickstart →</a>
+  </div>
+</header>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <div class="sb-section"><div class="sb-title">Getting Started <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#overview">Overview</a></li>
+        <li><a href="#quickstart">Quickstart</a></li>
+        <li><a href="#client-libraries">Client libraries</a></li>
+        <li><a href="#environments">Environments</a></li>
+        <li><a href="#data-compression">Data compression</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">Authentication <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#auth"><span class="sb-method post">POST</span> /public/auth</a></li>
+        <li><a href="#practices"><span class="sb-method get">GET</span> /private/practices</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">Bulk Sync <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#datastream"><span class="sb-method post">POST</span> /private/datastream</a></li>
+        <li><a href="#datastream-schema"><span class="sb-method get">GET</span> /private/datastream</a></li>
+        <li><a href="#delta-tokens">Delta tokens</a></li>
+        <li><a href="#order-of-delivery">Order of delivery</a></li>
+        <li><a href="#versioning">Versioning</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">GraphQL <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#graphql"><span class="sb-method post">POST</span> /private/graphql</a></li>
+        <li><a href="#graphql-query">Query</a></li>
+        <li><a href="#graphql-mutation">Mutation</a></li>
+        <li><a href="#graphql-objects">Objects</a></li>
+        <li><a href="#graphql-inputs">Inputs</a></li>
+        <li><a href="#graphql-interfaces">Interfaces</a></li>
+        <li><a href="#graphql-enums">Enums</a></li>
+        <li><a href="#graphql-scalars">Scalars</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">Webhooks &amp; Events <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#events"><span class="sb-method post">POST</span> /private/events</a></li>
+        <li><a href="#events-schema"><span class="sb-method get">GET</span> /private/events</a></li>
+        <li><a href="#webhooks">Webhooks</a></li>
+        <li><a href="#connection-reuse">Connection re-use</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">Real-time Direct <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#aging-balance"><span class="sb-method post">POST</span> /direct/aging_balance</a></li>
+        <li><a href="#misc-ledger"><span class="sb-method post">POST</span> /direct/miscellaneous_ledger</a></li>
+        <li><a href="#dentrix-schedule">Dentrix schedule</a></li>
+        <li><a href="#denticon-scheduling">Denticon scheduling</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">Collections <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#collections-overview">Overview &amp; ERD</a></li>
+        <li><a href="#coll-administrative">Administrative</a></li>
+        <li><a href="#coll-patients">Patients &amp; Clinical</a></li>
+        <li><a href="#coll-providers">Providers &amp; Scheduling</a></li>
+        <li><a href="#coll-treatments">Treatments</a></li>
+        <li><a href="#coll-financial">Financial</a></li>
+      </ul>
+    </div>
+    <div class="sb-section"><div class="sb-title">Reference <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m6 9 6 6 6-6"/></svg></div>
+      <ul class="sb-list">
+        <li><a href="#data-types">Data types</a></li>
+        <li><a href="#errors">Error codes</a></li>
+        <li><a href="#rate-limits">Rate limits</a></li>
+        <li><a href="#protected-data">Protected data</a></li>
+        <li><a href="#changelog">Changelog</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="content" id="main">
+    <!-- CONTENT_START -->
+
+<section id="overview">
+  <div class="hero">
+    <div class="hero-eyebrow">DataStream API · v2</div>
+    <h1>Real-time dental data, delivered.</h1>
+    <p>VeloX provides a B2B API entitled <strong>DataStream</strong>. Accessible over HTTPS, it exposes a GraphQL endpoint, a handful of REST endpoints that return JSON, and a raw streaming endpoint that uses a custom format. Maintained client libraries are available for Node.js and Python &mdash; both handle the edge cases for you.</p>
+    <div class="hero-meta">
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M13 5l7 7-7 7"/></svg> GraphQL + REST + Streaming</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg> Sub-30s practice sync</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 6v6c0 5 3.5 9 8 10 4.5-1 8-5 8-10V6z"/></svg> Mutual TLS</span>
+      <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-9-9"/><path d="M21 3v6h-6"/></svg> Event-driven webhooks</span>
+    </div>
+  </div>
+
+  <div class="card-grid">
+    <a href="#datastream" class="feature-card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l3-9 4 18 3-9h4"/></svg></div>
+      <h4>Bulk Sync &mdash; DataStream</h4>
+      <p>Stream every collection for a practice in a single request &mdash; usually under 30s.</p>
+    </a>
+    <a href="#graphql" class="feature-card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 22 8.5 22 15.5 12 22 2 15.5 2 8.5"/><line x1="12" y1="2" x2="12" y2="22"/></svg></div>
+      <h4>GraphQL</h4>
+      <p>Targeted queries for company info, practice metadata, and aggregate analytics.</p>
+    </a>
+    <a href="#events" class="feature-card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <h4>Webhooks &amp; Events</h4>
+      <p>Push or long-poll &mdash; we'll tell you the moment a practice has new data.</p>
+    </a>
+    <a href="#aging-balance" class="feature-card">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+      <h4>Real-time Direct</h4>
+      <p>Hit the PMS live for aging balances, schedules, and availability slots.</p>
+    </a>
+  </div>
+</section>
+
+<section id="quickstart">
+  <h2>Quickstart</h2>
+  <p>Auth, fetch a practice, and stream its data &mdash; in under sixty lines. The client libraries handle compression, the <code>veloxstream</code> parser, and the auth-token cookie for you.</p>
+
+  <div class="codeblock" data-code-tabs>
+    <div class="codeblock-head">
+      <div class="codeblock-tabs">
+        <button data-lang="node" class="active">Node.js</button>
+        <button data-lang="python">Python</button>
+        <button data-lang="curl">cURL</button>
+      </div>
+      <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    </div>
+    <div class="codeblock-pane active" data-lang="node"><pre><code>// npm install https://velox-data-llc.s3-us-west-2.amazonaws.com/api/node/velox_client-1.2.0.tgz
+const velox = require('velox_client');
+
+const client = new velox.Client({
+  access_id:  process.env.VELOX_ACCESS_ID,
+  secret_key: process.env.VELOX_SECRET_KEY,
+  env: 'production',  // or 'test'
+});
+
+(async () => {
+  await client.authenticate();
+
+  const practices = await client.listPractices();
+  const practice  = practices[0];
+
+  const stream = client.datastream({
+    practice_id: practice.id,
+    version: 2,
+    data_to_fetch: {
+      patients: { fields: ['id','first_name','last_name','dob'], records_per_entity: 1000 },
+      providers: { fields: ['first_name','last_name','active'] },
+      appointments: { fields: ['patient_id','provider_id','on_date','duration'] },
+    },
+  });
+
+  for await (const chunk of stream) {
+    console.log(`Got ${chunk.data.length} ${chunk.type} records`);
+  }
+})();</code></pre></div>
+    <div class="codeblock-pane" data-lang="python"><pre><code># pip install https://velox-data-llc.s3-us-west-2.amazonaws.com/api/python/velox_client-0.3.0.tar.gz
+import os
+from velox_client import Client
+
+client = Client(
+    access_id=os.environ["VELOX_ACCESS_ID"],
+    secret_key=os.environ["VELOX_SECRET_KEY"],
+    env="production",
+)
+
+client.authenticate()
+
+practice = client.list_practices()[0]
+
+for chunk in client.datastream(
+    practice_id=practice["id"],
+    version=2,
+    data_to_fetch={
+        "patients":     {"fields": ["id","first_name","last_name","dob"], "records_per_entity": 1000},
+        "providers":    {"fields": ["first_name","last_name","active"]},
+        "appointments": {"fields": ["patient_id","provider_id","on_date","duration"]},
+    },
+):
+    print(f"Got {len(chunk['data'])} {chunk['type']} records")</code></pre></div>
+    <div class="codeblock-pane" data-lang="curl"><pre><code># 1. Authenticate &mdash; capture the auth-token cookie
+curl -c cookies.txt -X POST https://ds-prod.tx24sevendev.com/v1/public/auth \
+  -H 'Content-Type: application/json' \
+  -d '{"access_id":"'"$VELOX_ACCESS_ID"'","secret_key":"'"$VELOX_SECRET_KEY"'"}'
+
+# 2. List practices
+curl -b cookies.txt https://ds-prod.tx24sevendev.com/v1/private/practices
+
+# 3. Stream (compressed; ndjson). Pipe to your parser of choice.
+curl -b cookies.txt -X POST https://ds-prod.tx24sevendev.com/v1/private/datastream \
+  -H 'Accept: application/x-ndjson' \
+  -H 'Content-Encoding: deflate' \
+  --data-binary @body.deflate \
+  --compressed</code></pre></div>
+  </div>
+
+  <div class="callout tip">
+    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M15 14a4 4 0 1 0-6 0c.5 1 1 2 1 3h4c0-1 .5-2 1-3z"/></svg>
+    <div class="callout-body"><div class="callout-title">Use a client library</div>The <code>veloxstream</code> response format requires a specific parser. Both client libraries ship one. Rolling your own is supported via <code>application/x-ndjson</code>, but not recommended unless you need to.</div>
+  </div>
+</section>
+
+<section id="client-libraries">
+  <h2>Client libraries</h2>
+  <p>Maintained libraries for Node.js (v18+) and Python (v3.8+). Both handle authentication, retries, the <code>veloxstream</code> parser, gzip/deflate compression, and the order-of-delivery dependency rules so you never have to think about them.</p>
+
+  <div class="codeblock" data-code-tabs>
+    <div class="codeblock-head">
+      <div class="codeblock-tabs">
+        <button data-lang="node" class="active">npm</button>
+        <button data-lang="python">pip</button>
+      </div>
+      <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    </div>
+    <div class="codeblock-pane active" data-lang="node"><pre><code>npm install https://velox-data-llc.s3-us-west-2.amazonaws.com/api/node/velox_client-1.2.0.tgz</code></pre></div>
+    <div class="codeblock-pane" data-lang="python"><pre><code>pip install https://velox-data-llc.s3-us-west-2.amazonaws.com/api/python/velox_client-0.3.0.tar.gz</code></pre></div>
+  </div>
+</section>
+
+<section id="environments">
+  <h2>API servers &amp; keys</h2>
+  <p>Two fully isolated environments. The <strong>test</strong> server exists solely for preliminary discovery and integration: only a handful of data types are returned, and API keys are scoped to one or the other &mdash; production keys won't work in test, and vice versa. Generate keys for either by logging into the VeloX webapp.</p>
+
+  <table>
+    <thead><tr><th>Environment</th><th>Server</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Production</strong></td><td><code>ds-prod.tx24sevendev.com</code></td><td>Full data; production-tier API keys.</td></tr>
+      <tr><td><strong>Test</strong></td><td><code>ds-test.tx24sevendev.com</code></td><td>Subset of collections; integration-tier keys.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="callout warning">
+    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+    <div class="callout-body"><div class="callout-title">Validate the CA chain</div>Both environments are accessible only via HTTPS. Certificates are signed by VeloX's internal CA. The supplied client libraries verify automatically; if you're not using one, validate against our CA chain. <a href="#">Download the CA bundle →</a></div>
+  </div>
+</section>
+
+<section id="data-compression">
+  <h2>Data compression</h2>
+  <p>All endpoints use mandatory request compression via either gzip or zlib's raw deflate. Gzip can be selected with an <code>Accept-Encoding</code> header; <code>deflate</code> is the default. Client libraries handle this for you.</p>
+  <p class="muted">Each endpoint is internally prefixed with <code>/v1</code>. For example, <code>/public/auth</code> is actually <code>/v1/public/auth</code>. We omit <code>/v1</code> throughout this document because client libraries dispatch the prefix internally.</p>
+</section>
+
+<section id="auth">
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="badge post">POST</span>
+      <span class="endpoint-path">/public/auth</span>
+    </div>
+    <div class="endpoint-tagline">Exchange an access ID and secret for a one-hour auth token cookie.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>This endpoint is automatically invoked by our client libraries only when necessary &mdash; you can ignore it if you're using one. If you're not, hit it to obtain an <code>authToken</code> that expires after one hour, then pass that token to all <code>/private</code> routes via the <code>Cookie</code> header.</p>
+
+        <h4>Request body</h4>
+        <p>Both fields are obtained from the VeloX webapp. They must be base64-encoded and the <code>secret_key</code> should be treated as if it were a password. <code>/private</code> endpoints return a <code>401</code> if the auth token does not exist or is not recognized.</p>
+
+        <h4>Response</h4>
+        <p>On success, the auth token is set as a cookie. Subsequent <code>/private</code> requests must include it &mdash; e.g. <code>Cookie: authToken=example_auth_token</code>.</p>
+
+        <div class="callout note">
+          <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div class="callout-body">Tokens last <strong>one hour</strong>. Re-hit <code>/public/auth</code> when you receive a 401, not on every request.</div>
+        </div>
+      </div>
+
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="req" class="active">Request</button><button data-lang="res">Response</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="req"><pre><code>POST /public/auth HTTP/1.1
+Host: ds-prod.tx24sevendev.com
+Content-Type: application/json
+
+{
+  "access_id":  "...",
+  "secret_key": "..."
+}</code></pre></div>
+          <div class="codeblock-pane" data-lang="res"><pre><code>HTTP/1.1 200 OK
+Set-Cookie: authToken=eyJhbGciOi...; Path=/; Secure; HttpOnly
+Content-Type: application/json
+
+{
+  "expires_in": 3600,
+  "issued_at":  "2026-04-17T17:42:00Z"
+}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="practices">
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="badge get">GET</span>
+      <span class="endpoint-path">/private/practices</span>
+    </div>
+    <div class="endpoint-tagline">List every practice your account is authorized to pull data for.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>After logging in, hit this endpoint to discover the practices visible to your account. Each entry includes the practice ID you'll pass to <a href="#datastream"><code>/private/datastream</code></a> and other endpoints.</p>
+      </div>
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="res" class="active">Response</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="res"><pre><code>[
+  {
+    "id": 10,
+    "name": "Sunset Dental",
+    "pms_type": "dentrix",
+    "owner_name": "Dr. Patel",
+    "last_sync": "2026-04-17T16:08:00Z"
+  },
+  { "id": 11, "name": "Lakeshore Family Dental", ... }
+]</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="datastream">
+  <h2>Bulk sync &mdash; DataStream</h2>
+  <p>The most-used endpoint of the DataStream API and where most of the magic happens. A single request streams every collection you've subscribed to for a given practice, regardless of size &mdash; usually under 30 seconds. The response is a stream &mdash; <strong>process it as it arrives</strong>, do not buffer the whole thing or you risk running out of memory on large practices.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="badge post">POST</span>
+      <span class="endpoint-path">/private/datastream</span>
+    </div>
+    <div class="endpoint-tagline">Stream every authorized collection for a single practice.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <h4>Request</h4>
+        <p>The body tells us which practice to fetch (<code>practice.id</code>), when you last synced (<code>delta_token</code>), which collections and fields you want, and the maximum chunk size your code can handle (<code>records_per_entity</code>, 100&ndash;5000, default 1000).</p>
+
+        <h4>Response formats</h4>
+        <p>Two formats are supported via the <code>Accept</code> header:</p>
+        <ul>
+          <li><code>application/veloxstream</code> &mdash; <strong>default.</strong> Custom binary stream format, parsed by our client libraries.</li>
+          <li><code>application/x-ndjson</code> &mdash; newline-delimited JSON. Each chunk is a JSON object with <code>type</code> (collection name) and <code>data</code> (array of records).</li>
+        </ul>
+
+        <h4>The <code>fields</code> array</h4>
+        <p>The <code>fields</code> array is <strong>required</strong>. Omitting it returns an error. The columns you list determine what's returned for each collection &mdash; the only fields guaranteed to always exist are <code>id</code>, <code>deleted</code>, and <code>pms_id</code>.</p>
+
+        <h4>Selectively re-fetching</h4>
+        <p>Set <code>refetch: true</code> on any collection to force a full re-pull, ignoring the delta token for that collection only.</p>
+
+        <h4>Large syncs</h4>
+        <p>When a "large" amount of data is being sent, we set the <code>X-Large-Sync: true</code> response header. Our client libraries use this to download the full stream first, encrypt it with a random key kept only in memory, write it to a temporary file, then deliver it to your code &mdash; preventing replication recovery conflicts that could result in a partially-transmitted datastream otherwise.</p>
+
+        <div class="callout warning">
+          <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+          <div class="callout-body"><div class="callout-title">Stream, don't buffer</div>For large practices, parsing the entire response at once can exhaust your process memory. Use a streaming <code>ndjson</code> parser (or our client libraries, which already do this).</div>
+        </div>
+
+        <div class="callout note">
+          <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+          <div class="callout-body">Acceptable values for <code>records_per_entity</code>: <strong>100&ndash;5000</strong>. Out-of-range values fail the request entirely.</div>
+        </div>
+      </div>
+
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="req" class="active">Request body</button><button data-lang="res">Response chunk</button><button data-lang="err">Error 400</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="req"><pre><code>{
+  "practice": {
+    "id": 10,
+    "delta_token": "XXXXXXXX"
+  },
+  "version": 2,
+  "data_to_fetch": {
+    "patients": {
+      "fields": [
+        "id", "deleted",
+        "first_name", "last_name",
+        "mobile_phone",
+        "address_line1", "address_line2",
+        "city", "state", "zip"
+      ],
+      "records_per_entity": 1000
+    },
+    "providers": {
+      "fields": ["first_name", "last_name", "active"]
+    },
+    "appointments": {
+      "fields": [
+        "patient_id", "provider_id",
+        "on_date", "duration"
+      ]
+    }
+  }
+}</code></pre></div>
+          <div class="codeblock-pane" data-lang="res"><pre><code>// One ndjson line per chunk
+{"type":"patients","data":[
+  {"id":1,"deleted":false,"first_name":"Maria","last_name":"Lopez", ...},
+  {"id":2,"deleted":false,"first_name":"James","last_name":"Chen",  ...}
+]}
+{"type":"providers","data":[ ... ]}
+{"type":"appointments","data":[ ... ]}
+// Final v2 chunk:
+{"type":"final_metadata","data":{"delta_token":"NEW_TOKEN_HERE"}}</code></pre></div>
+          <div class="codeblock-pane" data-lang="err"><pre><code>HTTP/1.1 400 Bad Request
+Content-Type: application/json
+
+{
+  "error": "schema_validation_failed",
+  "path": "data_to_fetch.patients.records_per_entity",
+  "message": "must be between 100 and 5000",
+  "value": 9999
+}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="datastream-schema">
+    <div class="endpoint-head">
+      <span class="badge get">GET</span>
+      <span class="endpoint-path">/private/datastream</span>
+    </div>
+    <div class="endpoint-tagline">Fetch the JSONSchema used to validate a datastream POST body.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>Every <code>POST</code> endpoint in the API has a paired <code>GET</code> at the same path that returns the JSONSchema used to validate its request body. Hitting <code>GET /private/datastream</code> yields the root schema; sub-routes reveal individual collection schemas. For example, <code>GET /v1/private/datastream/patients</code> returns the schema for patient data &mdash; including the columns you can request via the <code>fields</code> array.</p>
+        <p>This is the same shape as the column lists in <a href="#collections-overview">Collections</a> further down this document.</p>
+      </div>
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="res" class="active">Response (truncated)</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="res"><pre><code>{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "type": "object",
+  "properties": {
+    "practice": { ... },
+    "version":  { "type":"integer", "enum":[1,2] },
+    "data_to_fetch": {
+      "type":"object",
+      "properties": {
+        "patients":     { "$ref":"#/definitions/PatientsRequest" },
+        "providers":    { "$ref":"#/definitions/ProvidersRequest" },
+        "appointments": { "$ref":"#/definitions/AppointmentsRequest" }
+      }
+    }
+  },
+  "required": ["practice","data_to_fetch"]
+}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="delta-tokens">
+  <h2>Delta tokens</h2>
+  <p>The <code>delta_token</code> replaces the older <code>fetch_modified_since</code> value. It's signed by us and cryptographically married to one practice id &mdash; sending practice A's delta token in a request for practice B will throw an error.</p>
+  <p>To get one, perform a full sync of the practice. The new token arrives at the very end of the stream in a section named <code>final_metadata</code> (always the last chunk).</p>
+
+  <div class="callout tip">
+    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M15 14a4 4 0 1 0-6 0c.5 1 1 2 1 3h4c0-1 .5-2 1-3z"/></svg>
+    <div class="callout-body">Persist the new <code>delta_token</code> after every successful sync. Subsequent requests using the same token return only records that changed since &mdash; usually a small fraction of the total.</div>
+  </div>
+</section>
+
+<section id="order-of-delivery">
+  <h2>Order of delivery</h2>
+  <p>Some collections depend on others. <code>treatments</code> exposes foreign keys to <code>appointment_id</code>, <code>provider_id</code>, and <code>patient_id</code> &mdash; you must process those tables first or your treatments rows will reference missing parents. We solve this by <strong>always sending collections in dependency order</strong>: no data is sent before what it depends on.</p>
+
+  <div class="erd">
+    <svg viewBox="0 0 920 480" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M0,0 L10,5 L0,10 z" fill="#4FC3F7"/>
+        </marker>
+        <style><![CDATA[
+          .n{fill:#0E1F1A;stroke:#2A3F36;stroke-width:1}
+          .nh{fill:#A6F25C;stroke:#A6F25C;stroke-width:1}
+          .t{font:500 11px 'JetBrains Mono',monospace;fill:#D4DDD8}
+          .tn{font:600 10px 'Sora',sans-serif;fill:#0A1612}
+          .e{stroke:#4FC3F7;stroke-width:1;fill:none;opacity:.55}
+          .lab{font:600 10px 'Sora',sans-serif;fill:#5C6964;letter-spacing:.08em}
+        ]]></style>
+      </defs>
+      <text x="20" y="22" class="lab">DELIVERY ORDER &mdash; ROOT</text>
+      <g transform="translate(20,40)"><rect class="nh" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="tn">clinic</text></g>
+      <g transform="translate(200,40)"><rect class="nh" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="tn">insurance_carriers</text></g>
+      <g transform="translate(380,40)"><rect class="nh" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="tn">insurance_groups</text></g>
+      <g transform="translate(560,40)"><rect class="nh" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="tn">fee_schedule</text></g>
+      <g transform="translate(740,40)"><rect class="nh" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="tn">payment_type</text></g>
+
+      <text x="20" y="100" class="lab">PEOPLE &amp; PLACES</text>
+      <g transform="translate(20,118)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">patients</text></g>
+      <g transform="translate(200,118)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">providers</text></g>
+      <g transform="translate(380,118)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">operatory</text></g>
+      <g transform="translate(560,118)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">provider_schedule</text></g>
+      <g transform="translate(740,118)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">referral_sources</text></g>
+
+      <text x="20" y="178" class="lab">SCHEDULING</text>
+      <g transform="translate(20,196)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">appointment_custom_status</text></g>
+      <g transform="translate(200,196)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">appointments</text></g>
+      <g transform="translate(380,196)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">scheduled_event</text></g>
+      <g transform="translate(560,196)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">clinic_schedule</text></g>
+      <g transform="translate(740,196)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">patient_recall</text></g>
+
+      <text x="20" y="256" class="lab">CLINICAL</text>
+      <g transform="translate(20,274)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">procedure_codes</text></g>
+      <g transform="translate(200,274)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">treatment_plan</text></g>
+      <g transform="translate(380,274)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">insurance_claim</text></g>
+      <g transform="translate(560,274)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">treatments</text></g>
+      <g transform="translate(740,274)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">treatment_supplemental</text></g>
+
+      <text x="20" y="334" class="lab">FINANCIAL</text>
+      <g transform="translate(20,352)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">ledger</text></g>
+      <g transform="translate(200,352)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">ledger_supplemental</text></g>
+      <g transform="translate(380,352)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">charge</text></g>
+      <g transform="translate(560,352)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">fee_schedule_procedure</text></g>
+      <g transform="translate(740,352)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">insurance_verification</text></g>
+
+      <text x="20" y="412" class="lab">CHARTS &amp; HISTORY</text>
+      <g transform="translate(20,430)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">clinical_notes</text></g>
+      <g transform="translate(200,430)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">perio_chart</text></g>
+      <g transform="translate(380,430)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">perio_tooth</text></g>
+      <g transform="translate(560,430)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">image_metadata</text></g>
+      <g transform="translate(740,430)"><rect class="n" width="160" height="22" rx="4"/><text x="80" y="15" text-anchor="middle" class="t">prescription</text></g>
+
+      <path class="e" marker-end="url(#arr)" d="M280,62 C280,90 100,90 100,116"/>
+      <path class="e" marker-end="url(#arr)" d="M460,62 C460,90 280,90 280,116"/>
+      <path class="e" marker-end="url(#arr)" d="M820,62 C820,300 640,250 640,196"/>
+      <path class="e" marker-end="url(#arr)" d="M100,140 C100,180 280,180 280,196"/>
+      <path class="e" marker-end="url(#arr)" d="M280,140 C280,180 460,180 460,274"/>
+      <path class="e" marker-end="url(#arr)" d="M280,218 C280,260 640,260 640,274"/>
+      <path class="e" marker-end="url(#arr)" d="M640,296 C640,330 100,330 100,374"/>
+    </svg>
+  </div>
+
+  <p class="muted">Full canonical order &mdash; collections appear in the stream in this exact sequence:</p>
+  <ol style="columns:2;column-gap:32px">
+    <li><code>clinic</code></li><li><code>insurance_carriers</code></li><li><code>insurance_groups</code></li><li><code>fee_schedule</code></li>
+    <li><code>patients</code></li><li><code>provider_schedule</code></li><li><code>providers</code></li><li><code>operatory</code></li>
+    <li><code>appointment_custom_status</code></li><li><code>appointments</code></li><li><code>procedure_codes</code></li><li><code>treatment_plan</code></li>
+    <li><code>insurance_claim</code></li><li><code>treatments</code></li><li><code>payment_type</code></li><li><code>ledger</code></li>
+    <li><code>ledger_supplemental</code></li><li><code>image_metadata</code></li><li><code>patient_recall</code></li><li><code>referral_sources</code></li>
+    <li><code>patient_referrals</code></li><li><code>clinical_notes</code></li><li><code>perio_chart</code></li><li><code>perio_tooth</code></li>
+    <li><code>fee_schedule_procedure</code></li><li><code>patient_statuses</code></li><li><code>charge</code></li><li><code>health_history_question</code></li>
+    <li><code>health_history_answer</code></li><li><code>prescription</code></li><li><code>insurance_verification</code></li><li><code>scheduled_event</code></li>
+    <li><code>clinic_schedule</code></li><li><code>treatment_supplemental</code></li>
+  </ol>
+</section>
+
+<section id="versioning">
+  <h2>Versioning</h2>
+  <p>The <code>version</code> parameter controls behavior that may break naive setups. We change it very seldom &mdash; do not change it without consulting us or this document for breaking changes.</p>
+  <table>
+    <thead><tr><th style="width:80px">Version</th><th>Behavior</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">1 / null</td><td>The <code>delta_token</code> is sent in the response header under <code>X-Delta-Token</code>.</td></tr>
+      <tr><td class="mono">2</td><td><code>X-Delta-Token</code> header is absent. The new <code>delta_token</code> is supplied at the end of the stream in a final section named <code>final_metadata</code>.</td></tr>
+    </tbody>
+  </table>
+</section>
+<section id="graphql">
+  <h2>GraphQL</h2>
+  <p>GraphQL lets you bundle multiple operations &mdash; that would otherwise require multiple HTTP requests &mdash; into one. By specifying only the fields you need, you cut data transfer dramatically. We expose company-scoped queries, practice metadata, aggregate analytics over the dental data, and a writeback mutation surface for select PMSes.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="badge post">POST</span>
+      <span class="endpoint-path">/private/graphql</span>
+    </div>
+    <div class="endpoint-tagline">Single GraphQL endpoint &mdash; query analytics, fetch practices, mint integration keys, write back to the PMS.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>Use this endpoint to retrieve information about your company, list every authorized practice, fetch practice-specific aggregates, and (for supported PMSes) write back data via the mutation surface. Aggregate data points are backed by Elasticsearch and include <code>newPatients</code>, <code>production</code>, and <code>collection</code> rollups bucketed by date.</p>
+
+        <p>The same endpoint exposes mutations to programmatically generate <strong>integration keys</strong> (used in the installer when setting up our software on a client's server) and <strong>reinstall keys</strong> (when a server crashes, gets replaced, or PMS software is switched). Reinstall keys are tied to a specific practice instead of your VeloX account.</p>
+
+        <h4>Aggregate buckets</h4>
+        <p>Each aggregate exposes <code>total</code> (a Float) plus a <code>buckets</code> array, where each bucket has <code>date</code> and <code>value</code>. The example to the right requests three aggregates over a month for practice <code>10</code>.</p>
+      </div>
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="q" class="active">Aggregates query</button><button data-lang="m">Generate integration key</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="q"><pre><code>{
+  "query": `query getData($practice_id: ID!, $start_date: Date!, $end_date: Date!) {
+    client { id, company_name }
+    practice(id: $practice_id) {
+      id, name, pms_type, last_sync
+      aggregates(start_date: $start_date, end_date: $end_date) {
+        collection { total, buckets { date, value } }
+        production { total, buckets { date, value } }
+        newPatients { total, buckets { date, value } }
+      }
+    }
+  }`,
+  "variables": {
+    "practice_id": 10,
+    "start_date":  "2026-03-01",
+    "end_date":    "2026-03-31"
+  }
+}</code></pre></div>
+          <div class="codeblock-pane" data-lang="m"><pre><code>{
+  "query": `mutation GenerateIntegrationKey($your_id: String) {
+    client {
+      generateIntegrationKey(third_party_id: $your_id)
+    }
+  }`,
+  "variables": {
+    "your_id": "123"
+  }
+}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <h3 id="graphql-query">Query</h3>
+  <p>Root query object &mdash; entry point for ALL read operations.</p>
+  <ul>
+    <li><code>client: Client</code> &mdash; information relating to your company's datastream account.</li>
+    <li><code>practice: Practice</code> &mdash; fetch a specific authorized practice. You must specify <strong>either</strong> <code>id</code> <strong>or</strong> <code>third_party_id</code>, not both.
+      <ul><li class="muted">Args: <code>id: ID</code>, <code>third_party_id: ID</code></li></ul>
+    </li>
+  </ul>
+
+  <h3 id="graphql-mutation">Mutation</h3>
+  <p>Root mutation object &mdash; entry point for ALL write operations.</p>
+  <ul>
+    <li><code>client: ClientMutation</code></li>
+    <li><code>practice: PracticeMutation</code> &mdash; like the Query field, requires either <code>id</code> or <code>third_party_id</code>.</li>
+  </ul>
+  <p class="muted">The optional <code>third_party_id</code> on practice mutations lets you tie a particular integration key to a practice record <em>in your system</em>. After a new client uses this key to install our software, the new practice will show up on the <code>practices</code> endpoint with the <code>third_party_id</code> reflecting the value you supplied.</p>
+
+  <h3 id="graphql-objects">Objects</h3>
+  <p>Object types used by the GraphQL endpoint. They are linked together to provide a useful picture of what's available and how to query it.</p>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">AgingBalance</h4>
+    <ul>
+      <li><code>patient_id</code>: <code>ID</code></li>
+      <li><code>patient</code>: <code>[AgingBucket]</code></li>
+      <li><code>insurance</code>: <code>[AgingBucket]</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">AgingBucket</h4>
+    <ul>
+      <li><code>bal_0_30</code>: <code>Float</code></li>
+      <li><code>bal_31_60</code>: <code>Float</code></li>
+      <li><code>bal_61_90</code>: <code>Float</code></li>
+      <li><code>bal_90_plus</code>: <code>Float</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Appointment</h4>
+    <ul>
+      <li><code>id</code>: <code>ID</code> &middot; <code>pms_id</code>: <code>ID</code></li>
+      <li><code>on_date</code>: <code>Date</code> &middot; <code>amount</code>: <code>String</code></li>
+      <li><code>appt_status</code>: <code>Int</code> &middot; <code>duration</code>: <code>Int</code></li>
+      <li><code>patient</code>: <code>Patient</code></li>
+      <li><code>provider</code>: <code>Provider</code> &middot; <code>secondary_provider</code>: <code>Provider</code></li>
+      <li><code>clinic_id</code>: <code>Int</code></li>
+      <li><code>treatments</code>: <code>[Treatment]</code></li>
+      <li><code>operatory</code>: <code>Operatory</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">AppointmentAvailability</h4>
+    <ul>
+      <li><code>time_slot</code>: <code>Date</code></li>
+      <li><code>operatory</code>: <code>[Operatory]</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">AuthPractice</h4>
+    <p class="muted">Mirror of <code>BasePractice</code>. Does not provide access to aggregates.</p>
+    <ul>
+      <li><code>id</code>: <code>ID</code> &middot; <code>name</code>: <code>String</code> &middot; <code>owner_name</code>: <code>String</code></li>
+      <li><code>address_line1</code>, <code>address_line2</code>, <code>city</code>, <code>state</code>, <code>zip</code>: <code>String</code></li>
+      <li><code>pms_type</code>: <code>String</code> &middot; <code>timezone_offset</code>: <code>Int</code> &middot; <code>last_sync</code>: <code>Date</code></li>
+      <li><code>third_party_id</code>: <code>ID</code></li>
+      <li><code>sync_error_codes</code>: <code>[SyncErrorCode]</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Bucket</h4>
+    <ul><li><code>date</code>: <code>Date</code> &middot; <code>value</code>: <code>Float</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Client</h4>
+    <ul>
+      <li><code>id</code>: <code>ID</code> &middot; <code>company_name</code>: <code>String</code></li>
+      <li><code>first_name</code>, <code>last_name</code>, <code>phone_number</code>: <code>String</code></li>
+      <li><code>created_on</code>: <code>Date</code></li>
+      <li><code>can_access_protected_data</code>: <code>Boolean</code></li>
+      <li><code>authorizedPractices</code>: <code>[AuthPractice]</code> &mdash; full list of authorized practices for your account.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">ClientMutation</h4>
+    <ul>
+      <li><code>generateIntegrationKey(third_party_id: ID): String</code> &mdash; generates an integration key tied to your account, used to install our software on a practice's server. Recommended to "join" a practice in your system with a practice in ours. <strong>Do not</strong> use this to install over a practice that's already associated with your account &mdash; use the <code>generateReinstallKey</code> mutation on the practice itself.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">GenericAggregations</h4>
+    <ul><li><code>total</code>: <code>Float</code> &middot; <code>buckets</code>: <code>[Bucket]</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">InsuranceCarrier</h4>
+    <ul>
+      <li><code>id</code>: <code>ID</code> &middot; <code>pms_id</code>, <code>name</code>, <code>address_line1</code>, <code>address_line2</code>, <code>city</code>, <code>state</code>, <code>zip</code>, <code>phone</code>, <code>payer_id</code>: <code>String</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">InsuranceGroup</h4>
+    <ul>
+      <li><code>id</code>, <code>pms_id</code>, <code>group_name</code>, <code>group_id</code>: <code>String</code> / <code>ID</code></li>
+      <li><code>effective_date</code>: <code>Date</code> &middot; <code>insurance_id</code>: <code>Int</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">NewAppointmentAvailability</h4>
+    <ul><li><code>operatory</code>: <code>Operatory</code> &middot; <code>time_slots</code>: <code>[TimeSlot]</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Operatory</h4>
+    <ul><li><code>id</code>: <code>ID</code> &middot; <code>pms_id</code>: <code>ID</code> &middot; <code>name</code>: <code>String</code> &middot; <code>clinic_id</code>: <code>ID</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Patient</h4>
+    <ul>
+      <li><code>id</code>, <code>pms_id</code>: <code>ID</code></li>
+      <li><code>first_name</code>, <code>middle_name</code>, <code>last_name</code>: <code>String</code></li>
+      <li><code>dob</code>: <code>Date</code> &middot; <code>sex</code>: <code>Sex</code> <span class="muted">(nullable)</span></li>
+      <li><code>email</code>, <code>mobile_phone</code>, <code>home_phone</code>, <code>work_phone</code>, <code>other_phone</code>: <code>String</code></li>
+      <li><code>address_line1</code>, <code>address_line2</code>, <code>city</code>, <code>state</code>, <code>zip</code>: <code>String</code></li>
+      <li><code>status</code>: <code>Int</code> &middot; <code>is_insured</code>: <code>Boolean</code></li>
+      <li><code>treatments</code>: <code>[Treatment]</code></li>
+      <li><code>primary_insurance_carrier</code>, <code>secondary_insurance_carrier</code>: <code>InsuranceCarrier</code></li>
+      <li><code>insurance_group</code>: <code>InsuranceGroup</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Practice</h4>
+    <p class="muted">Implementation of <code>BasePractice</code>. Provides access to practice aggregates plus several resolvers below.</p>
+    <ul>
+      <li><code>aggregates(start_date, end_date)</code>: <code>PracticeAggregates</code></li>
+      <li><code>patient(velox_id, pms_id)</code>: <code>Patient</code></li>
+      <li><code>treatment(velox_id, pms_id)</code>: <code>Treatment</code></li>
+      <li><code>provider(velox_id, pms_id)</code>: <code>Provider</code></li>
+      <li><code>appointment(velox_id, pms_id)</code>: <code>Appointment</code></li>
+      <li><code>operatory(velox_id, pms_id)</code>: <code>Operatory</code></li>
+      <li><span class="tag deprecated">Deprecated</span> <code>appointments(start_date, end_date?)</code>: <code>[Appointment]</code> &mdash; use <code>appointmentAvailability</code>.</li>
+      <li><span class="tag deprecated">Deprecated</span> <code>apptAvailability(start_date, end_date)</code>: <code>[AppointmentAvailability]</code> &mdash; backward compat only.</li>
+      <li><code>appointmentAvailability(start_date, end_date, clinic_id)</code>: <code>[NewAppointmentAvailability]</code> &mdash; minute-level slot accuracy, supports clinic schedules.</li>
+      <li><code>providersByCode(code)</code>: <code>[Provider]</code> &mdash; for most PMSes "code" matches <code>pms_id</code>; not the case for some (e.g. Opendental).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">PracticeAggregates</h4>
+    <ul>
+      <li><code>newPatients</code>, <code>production</code>, <code>collection</code> (over-the-counter and insurance): <code>GenericAggregations</code></li>
+      <li><code>adjustment</code>, <code>hygieneVisits</code>: <code>GenericAggregations</code></li>
+      <li><code>otcCollection</code>, <code>insCollection</code>: <code>GenericAggregations</code></li>
+      <li><code>aging</code>: <code>[AgingBalance]</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">PracticeMutation</h4>
+    <ul>
+      <li><code>generateReinstallKey: String</code> &mdash; generates a reinstall key for this particular practice, tied to <em>this</em> practice rather than your account.</li>
+      <li><code>writeback: WritebackMutation</code> &mdash; available to select customers; raw mode bypasses our id conversions and is dangerous &mdash; not enabled by default.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">ProcedureCode</h4>
+    <ul><li><code>id</code>, <code>pms_id</code>: <code>ID</code> &middot; <code>code</code>, <code>description</code>: <code>String</code> &middot; <code>active</code>: <code>Boolean</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Provider</h4>
+    <ul>
+      <li><code>id</code>, <code>pms_id</code>: <code>ID</code></li>
+      <li><code>first_name</code>, <code>last_name</code>: <code>String</code> &middot; <code>active</code>: <code>Boolean</code></li>
+      <li><code>user_type</code>: <code>String</code> &middot; <code>code</code>: <code>String</code> <span class="muted">(may differ from <code>pms_id</code> when the PMS uses an auto-incrementing identity column)</span></li>
+      <li><code>type_description</code>: <code>String</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">TimeSlot</h4>
+    <ul><li><code>start_time</code>, <code>end_time</code>: <code>Date</code></li></ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Treatment</h4>
+    <ul>
+      <li><code>id</code>, <code>pms_id</code>: <code>ID</code> &middot; <code>visit</code>: <code>Int</code> &middot; <code>cost</code>, <code>co_pay</code>: <code>Float</code></li>
+      <li><code>location</code>, <code>code</code>: <code>String</code> &middot; <code>tx_status</code>: <code>Int</code></li>
+      <li><code>plan_date</code>, <code>completion_date</code>: <code>Date</code></li>
+      <li><code>appointment_id</code>: <code>Int</code></li>
+      <li><code>patient</code>: <code>Patient</code> &middot; <code>provider</code>: <code>Provider</code> &middot; <code>procedure_code</code>: <code>ProcedureCode</code></li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">WritebackMutation</h4>
+    <p class="muted">Writes data into your customer's PMS. Available to select customers and supported PMSes only.</p>
+    <ul>
+      <li><code>payment(date, patient_id, provider_id!, amount!, description, payment_type, distributions, ignore_distribution_errors): WritebackResponse!</code></li>
+      <li><code>statement(date!, patient_id!, description): WritebackResponse</code></li>
+      <li><code>appointment(date_time!, patient_id!, new_patient, provider_id!, operatory_id, associated_treatments, clinic_id, duration, appointment_reason, note, production_type_pms_id): WritebackResponse</code></li>
+      <li><code>updateAppointment(id!, appt_status, duration, date_time, patient_id, provider_id, operatory_id, clinic_id, associated_treatments, appointment_custom_status_id, appointment_reason, note): WritebackResponse</code></li>
+      <li><code>patient(first_name!, last_name!, sex, dob, address_line1!, address_line2, mobile_phone, home_phone, work_phone, other_phone, email, city, state!, zip!, clinic_id, guarantor_id, referral_source_id, fee_schedule_id): WritebackResponse</code></li>
+      <li><code>updatePatient</code>, <code>alert</code>, <code>treatment</code>, <code>treatmentPlan</code>, <code>clinicalNote</code>, <code>perioChart</code>, <code>perioTooth</code>, <code>feeSchedule</code>, <code>feeScheduleProcedures</code>: <code>WritebackResponse</code></li>
+    </ul>
+    <div class="callout warning">
+      <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      <div class="callout-body">For <code>appointment.date_time</code>, you must include the time component in <strong>UTC</strong>. <span class="tag denticon">Denticon</span> creates a new patient if <code>patient_id</code> is null. <span class="tag dentrix">Dentrix core only</span> for <code>appointment_reason</code>.</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">WritebackResponse</h4>
+    <ul>
+      <li><code>new_pms_ids</code>: <code>[ID]</code> &middot; <code>collection</code>: <code>String</code></li>
+      <li><code>status</code>: <code>Int!</code> &mdash; 0 = success, 1&ndash;99 = partial write (do NOT retry), 100+ = failure (retry can be safely attempted).</li>
+      <li><code>status_text</code>: <code>String</code> &middot; <code>message</code>: <code>String</code> <span class="muted">(supplemental, human-readable)</span></li>
+      <li><span class="tag deprecated">Deprecated</span> <code>new_pms_id</code> &mdash; use <code>new_pms_ids</code>.</li>
+    </ul>
+  </div>
+
+  <h3 id="graphql-inputs">Inputs</h3>
+  <p>Used as input arguments, usually on object types.</p>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">FeeScheduleProcedureItemInput</h4>
+    <ul><li><code>procedure_id</code>: <code>ID!</code> &middot; <code>amount</code>: <code>Float!</code></li></ul>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">NewPatientInput</h4>
+    <ul>
+      <li><code>first_name!</code>, <code>last_name!</code>, <code>address_line1!</code>, <code>state!</code>, <code>zip!</code>: <code>String</code></li>
+      <li><code>sex</code>: <code>Sex</code> &middot; <code>dob</code>: <code>Date</code></li>
+      <li><code>email</code>, <code>mobile_phone</code>, <code>home_phone</code>, <code>work_phone</code>, <code>other_phone</code>, <code>address_line2</code>, <code>city</code>: <code>String</code></li>
+      <li><code>clinic_id</code>, <code>guarantor_id</code>, <code>provider_id</code>, <code>referral_source_id</code>: <code>ID</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">PayDistribution</h4>
+    <ul>
+      <li><code>treatment_id</code>: <code>ID!</code> <span class="muted">(our ID, not the PMS ID)</span></li>
+      <li><code>amount</code>: <code>Float!</code></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">PerioToothData</h4>
+    <p class="muted">Per-tooth perio chart inputs (one row per tooth).</p>
+    <ul>
+      <li><code>mobility</code>, <code>plaque</code>, <code>bone_loss</code>: <code>Int</code></li>
+      <li><code>pd_mf</code>, <code>pd_cf</code>, <code>pd_df</code>, <code>pd_ml</code>, <code>pd_cl</code>, <code>pd_dl</code>: <code>Int</code></li>
+      <li><code>gm_mf</code>, <code>gm_cf</code>, <code>gm_df</code>, <code>gm_ml</code>, <code>gm_cl</code>, <code>gm_dl</code>: <code>Int</code></li>
+      <li><code>mj_mf</code>, <code>mj_cf</code>, <code>mj_df</code>, <code>mj_ml</code>, <code>mj_cl</code>, <code>mj_dl</code>: <code>Int</code></li>
+      <li><code>fg_mf</code>, <code>fg_cf</code>, <code>fg_df</code>, <code>fg_ml</code>, <code>fg_cl</code>, <code>fg_dl</code>: <code>Int</code></li>
+      <li><code>bleeding_mf</code> &hellip; <code>bleeding_dl</code>, <code>suppuration_mf</code> &hellip; <code>suppuration_dl</code>: <code>Int</code></li>
+    </ul>
+  </div>
+
+  <h3 id="graphql-interfaces">Interfaces</h3>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">BasePractice</h4>
+    <p class="muted">Cannot be returned directly &mdash; another type must implement it.</p>
+    <ul>
+      <li><code>id</code>: <code>ID</code> &middot; <code>name</code>, <code>owner_name</code>, <code>address_line1</code>, <code>address_line2</code>, <code>city</code>, <code>state</code>, <code>zip</code>: <code>String</code></li>
+      <li><code>pms_type</code>: <code>String</code> &middot; <code>timezone_offset</code>: <code>Int</code> &middot; <code>last_sync</code>: <code>Date</code></li>
+      <li><code>third_party_id</code>: <code>ID</code> &middot; <code>sync_error_codes</code>: <code>[SyncErrorCode]</code></li>
+    </ul>
+    <p class="muted" style="margin-top:8px;font-size:13px">Our syncers contain a built-in diagnostic monitor which throws error codes if unable to sync. If <code>sync_error_codes</code> is non-empty, the practice will not send data. Some codes self-resolve; others require intervention.</p>
+  </div>
+
+  <h3 id="graphql-enums">Enums</h3>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">PayType</h4>
+    <p class="muted">Payment types supported for writeback.</p>
+    <p class="mono" style="font-size:12.5px;color:var(--text-muted)">Affirm &middot; Cash &middot; Credit_Card &middot; CareCredit &middot; Check &middot; eCheck &middot; LendingPoint &middot; PayPal &middot; Splitit &middot; Sunbit &middot; Cherry &middot; Payment_Plan &middot; Half_Now_Half_Later</p>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Sex</h4>
+    <p class="mono" style="font-size:12.5px;color:var(--text-muted)">M (Male), F (Female)</p>
+    <p class="muted" style="font-size:13px;margin:0">The sex (not gender) of the patient as recorded by the PMS.</p>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">State</h4>
+    <p class="mono" style="font-size:12px;color:var(--text-muted);line-height:1.7">AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY &middot; AS GU CNMI PR VI FM MH PW</p>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">Surface</h4>
+    <p class="muted" style="font-size:13px">Surfaces supported for writeback.</p>
+    <p class="mono" style="font-size:12.5px;color:var(--text-muted)">M (Eaglesoft list) &middot; O, I, D, B, F, L, BS, LS &middot; V (Opendental extras)</p>
+  </div>
+  <div class="card">
+    <h4 class="mono" style="color:var(--accent)">SyncErrorCode</h4>
+    <p class="muted" style="font-size:13px">If any of these codes are present on a practice, no data will be sent for it.</p>
+    <table style="margin:8px 0 0">
+      <thead><tr><th>Code</th><th>Meaning</th></tr></thead>
+      <tbody>
+        <tr><td class="mono">DB_IS_DOWN</td><td>The PMS database is inaccessible. Usually temporary &mdash; server maintenance, upgrade, or deliberate overnight shutdown (common for Eaglesoft).</td></tr>
+        <tr><td class="mono">LOW_DISK_SPACE</td><td>The machine our software runs on is low on disk space (&lt; 100 MB).</td></tr>
+        <tr><td class="mono">DISK_SPACE_CHECK_FAILED</td><td>Couldn't detect available disk space &mdash; usually a Windows permissions issue.</td></tr>
+        <tr><td class="mono">DB_CREDENTIALS_REJECTED</td><td>The PMS rejected our login credentials. Usually means a re-install is needed.</td></tr>
+        <tr><td class="mono">DISK_RW_TEST_FAILED</td><td>Cannot read/write the <code>%LOCALAPPDATA%</code> directory &mdash; permissions error on the LocalService account.</td></tr>
+        <tr><td class="mono">NOT_CONNECTED</td><td>Practice is not currently connected to us. Should be rare during business hours; if frequent, our software may be installed on a workstation that isn't always on.</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h3 id="graphql-scalars">Scalars</h3>
+  <div class="card">
+    <ul>
+      <li><code>Boolean</code> &mdash; <code>true</code> or <code>false</code>.</li>
+      <li><code>Date</code> &mdash; ISO 8601 UTC, e.g. <code>"2021-08-01T00:00:00Z"</code>.</li>
+      <li><code>Float</code> &mdash; signed double-precision, IEEE 754.</li>
+      <li><code>ID</code> &mdash; unique identifier. Appears as a String in JSON responses but is not intended to be human-readable. Any string (e.g. <code>"4"</code>) or integer (e.g. <code>4</code>) is accepted as input.</li>
+      <li><code>Int</code> &mdash; signed whole numbers between <code>-(2^31)</code> and <code>2^31 - 1</code>.</li>
+      <li><code>String</code> &mdash; UTF-8 textual data; the most common scalar for free-form text.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="events">
+  <h2>Webhooks &amp; events</h2>
+  <p>Two ways to learn about practice updates: a <strong>long-polling events stream</strong> (this section) and outgoing <strong>webhooks</strong> (next section). Webhooks are configurable per endpoint and signed with a pre-shared key.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="badge post">POST</span>
+      <span class="endpoint-path">/private/events</span>
+    </div>
+    <div class="endpoint-tagline">Open a never-ending newline-delimited JSON stream of <code>data</code> events as practices receive updates.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>An alternative to webhooks. Open a connection and receive a never-ending stream of newline-delimited events. Each line is one event, most of which are <code>data</code> events indicating that we just received updated data for the <code>practice_id</code> in the body. The body of the request can be configured to subscribe to specific events, but is not required &mdash; sending no body subscribes to all of them.</p>
+        <p>Webhooks and events deliver the <em>exact same</em> payloads &mdash; pick whichever fits your operational model.</p>
+      </div>
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="ev" class="active">Event payloads</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="ev"><pre><code>// Updated patients + ledger for practice 10
+{"practice_id":10,"action":"data","collections":["patients","ledger"]}
+
+// Practice 10 was added to your account
+{"practice_id":10,"action":"add"}
+
+// Practice 10 was removed from your account
+{"practice_id":10,"action":"removed"}
+
+// Keepalive (never sent by a webhook)
+{"action":"ping"}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="events-schema">
+    <div class="endpoint-head">
+      <span class="badge get">GET</span>
+      <span class="endpoint-path">/private/events</span>
+    </div>
+    <div class="endpoint-tagline">Returns the JSONSchema used to validate the events POST body.</div>
+    <p>Hitting <code>GET /private/events</code> yields the JSONSchema for the post body to <code>POST /private/events</code>. Same as datastream's GET pattern.</p>
+  </div>
+</section>
+
+<section id="webhooks">
+  <h2>Webhooks</h2>
+  <p>We support outgoing webhooks. Because they're outgoing and don't supply credentials, we rely instead on a <strong>pre-shared secret</strong> to sign each one. Each webhook endpoint gets its own secret. If you have two webhooks set up, you cannot use one's secret to verify (or spoof) the other. Pre-shared secrets are generated and displayed only once via your VeloX webapp.</p>
+
+  <h3>Verifying a webhook</h3>
+  <p>To safeguard your system (and ours) from DDoS attacks, we <strong>highly recommend</strong> you verify each webhook prior to processing it:</p>
+  <ol>
+    <li>Validate the timestamp: ignore old webhooks or webhooks too "new" &mdash; we suggest a tolerance of <strong>&plusmn;5 seconds</strong>.</li>
+    <li>Verify the signature.</li>
+    <li>Use a cache server (e.g. Redis) to make sure you haven't already processed this webhook.</li>
+  </ol>
+  <p>The signature and timestamp are supplied via the <code>X-Velox-Signature</code> and <code>X-Velox-Timestamp</code> request headers respectively. The signature is an SHA-1 HMAC of the timestamp concatenated with the post body, where the key is the webhook's pre-shared key.</p>
+
+  <div class="codeblock" data-code-tabs>
+    <div class="codeblock-head">
+      <div class="codeblock-tabs"><button data-lang="raw" class="active">Sample webhook</button><button data-lang="verify">Verify (shell)</button><button data-lang="node">Verify (Node)</button></div>
+      <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+    </div>
+    <div class="codeblock-pane active" data-lang="raw"><pre><code>POST /webhooks/ds-test HTTP/1.1
+Content-type: application/json
+X-Velox-Timestamp: 1648671386
+X-Velox-Signature: 0c9ac6abc15969926f751bc470706896dd390be7
+Host: localhost:3009
+Connection: keep-alive
+Transfer-Encoding: chunked
+
+{"practice_id":20,"action":"data"}</code></pre></div>
+    <div class="codeblock-pane" data-lang="verify"><pre><code>echo -n '1648671386{"practice_id":20,"action":"data"}' \
+  | openssl dgst -sha1 -hmac test_key_123</code></pre></div>
+    <div class="codeblock-pane" data-lang="node"><pre><code>const crypto = require('crypto');
+
+function verify(req, secret, tolerance = 5) {
+  const ts  = req.headers['x-velox-timestamp'];
+  const sig = req.headers['x-velox-signature'];
+  if (Math.abs(Date.now()/1000 - Number(ts)) > tolerance) return false;
+  const expected = crypto.createHmac('sha1', secret)
+                         .update(ts + req.rawBody)
+                         .digest('hex');
+  return crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected));
+}</code></pre></div>
+  </div>
+</section>
+
+<section id="connection-reuse">
+  <h2>Connection re-use</h2>
+  <p>We receive <strong>very frequent</strong> updates from connected practices, especially during peak business hours. As you bring more practices on, expect multiple webhooks per second. It's important that we can send webhooks as efficiently as possible.</p>
+  <p>We use <code>Connection: keep-alive</code> and other internal settings to reduce the cost of webhook delivery. Most web servers will close HTTP/S connections after a single use unless instructed not to. If you manage your own server that receives our webhooks, ensure your side is set up for <code>keep-alive</code> connections to prevent confusion later on.</p>
+</section>
+
+<section id="aging-balance">
+  <h2>Real-time direct endpoints</h2>
+  <p>The <code>/private/direct/*</code> endpoints reach <strong>live into the PMS</strong> rather than serving cached, replicated data. They're slower than the bulk-sync endpoints (PMS round-trip) but always reflect the very latest state. Each requires that the practice be online &mdash; if the PMS is offline or in an error state, the request fails with an appropriate error code.</p>
+
+  <div class="callout note">
+    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <div class="callout-body">Every <code>POST</code> in this section has a paired <code>GET</code> at the same path that returns its JSONSchema. We don't repeat that GET for each endpoint &mdash; the pattern is universal.</div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head">
+      <span class="badge post">POST</span>
+      <span class="endpoint-path">/private/direct/aging_balance</span>
+    </div>
+    <div class="endpoint-tagline">Live patient/insurance aging balances bucketed 0&ndash;30 / 30&ndash;60 / 60&ndash;90 / 90+ days.</div>
+
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>Returns a list of patient IDs and their corresponding aging-balance buckets. <code>reference_date</code> is optional &mdash; defaults to today. <code>balance_type</code> is <code>"patient"</code> or <code>"insurance"</code>.</p>
+      </div>
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="patient" class="active">Patient</button><button data-lang="insurance">Insurance</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="patient"><pre><code>{
+  "practice_id": 10,
+  "reference_date": "2024-08-19",
+  "balance_type": "patient"
+}</code></pre></div>
+          <div class="codeblock-pane" data-lang="insurance"><pre><code>{
+  "practice_id": 10,
+  "reference_date": "2024-08-19",
+  "balance_type": "insurance"
+}</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="endpoint" id="misc-ledger">
+    <div class="endpoint-head">
+      <span class="badge post">POST</span>
+      <span class="endpoint-path">/private/direct/miscellaneous_ledger</span>
+    </div>
+    <div class="endpoint-tagline">Live miscellaneous ledger entries that bulk sync doesn't include &mdash; estimated insurance payments for Opendental, Dentrix, Eaglesoft.</div>
+    <div class="endpoint-grid">
+      <div class="prose">
+        <p>Retrieves miscellaneous ledger entries that we don't pull in the regular sync. If the PMS is offline or has error codes present, the request fails.</p>
+      </div>
+      <div class="code-col">
+        <div class="codeblock" data-code-tabs>
+          <div class="codeblock-head">
+            <div class="codeblock-tabs"><button data-lang="req" class="active">Request</button></div>
+            <button class="copy-btn" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button>
+          </div>
+          <div class="codeblock-pane active" data-lang="req"><pre><code>{ "practice_id": 10 }</code></pre></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="dentrix-schedule">
+  <div class="divider-label">Dentrix-only · Schedule</div>
+  <h2>Dentrix schedule endpoints <span class="tag dentrix">Dentrix only</span></h2>
+  <p>Real-time schedule data and exceptions for Dentrix practices. If the PMS is offline or has errors, these endpoints fail.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/practice_schedule</span></div>
+    <div class="endpoint-tagline">Default practice-level schedule.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10 }</code></pre></div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/provider_schedule</span></div>
+    <div class="endpoint-tagline">Default schedule for one provider.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "provider_pms_id": "PROV1" }</code></pre></div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/operatory_schedule</span></div>
+    <div class="endpoint-tagline">Default schedule for one operatory.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "operatory_pms_id": "OP1" }</code></pre></div>
+  </div>
+
+  <h3>Schedule exceptions</h3>
+  <p>Holidays, closures, special hours. Per Dentrix convention: <code>close_flag = 1</code> Not Closed, <code>2</code> Closed, <code>3</code> Holiday, <code>4</code> Closed and Holiday. For provider exceptions: <code>vacation_flag = 0</code> Not on vacation, <code>1</code> On vacation.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/practice_schedule_exceptions</span></div>
+    <div class="endpoint-tagline">Practice exceptions within a date range.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "start_date": "2025-01-01", "end_date": "2025-12-31" }</code></pre></div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/provider_schedule_exceptions</span></div>
+    <div class="endpoint-tagline">Provider exceptions within a date range.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "provider_pms_id": "P123", "start_date": "2025-01-01", "end_date": "2025-12-31" }</code></pre></div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/operatory_schedule_exceptions</span></div>
+    <div class="endpoint-tagline">Operatory exceptions within a date range.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "operatory_pms_id": "OP1", "start_date": "2025-01-01", "end_date": "2025-12-31" }</code></pre></div>
+  </div>
+
+  <h3>Provider time blocks</h3>
+  <p>Default time-block schedule for a provider, plus a specific-week variant pinned to a start date.</p>
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/provider_block_default</span></div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "provider_pms_id": "PROV1" }</code></pre></div>
+  </div>
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/direct/provider_block_specific</span></div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "provider_pms_id": "PROV1", "start_date": "2025-01-15" }</code></pre></div>
+  </div>
+</section>
+
+<section id="denticon-scheduling">
+  <div class="divider-label">Denticon-only · Appointment scheduling</div>
+  <h2>Denticon appointment scheduling <span class="tag denticon">Denticon only</span></h2>
+  <p>Production-type information and bookable appointment slots, by clinic and production type. If the PMS is offline or has errors, requests fail.</p>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/denticon/production_types</span></div>
+    <div class="endpoint-tagline">Active and online-bookable production types for a clinic. Each item includes <code>pms_id</code>, <code>description</code>, <code>duration</code>.</div>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "clinic_id": 2 }</code></pre></div>
+  </div>
+
+  <div class="endpoint">
+    <div class="endpoint-head"><span class="badge post">POST</span><span class="endpoint-path">/private/denticon/appointment_availability</span></div>
+    <div class="endpoint-tagline">Available appointment slots for a clinic and production type. Each slot includes <code>appointment_date</code>, <code>provider_pms_id</code>, <code>operatory_pms_id</code>, <code>duration</code>.</div>
+    <p class="muted">Use <code>pms_id</code> from a production type returned by the previous endpoint.</p>
+    <div class="codeblock"><div class="codeblock-head"><span class="codeblock-label">Request</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div><pre><code>{ "practice_id": 10, "clinic_id": 2, "production_type_pms_id": 101 }</code></pre></div>
+  </div>
+</section>
+<section id="collections-overview">
+  <h2>Collections reference</h2>
+  <p>Below are all 34 collections exposed by the DataStream API, grouped semantically. Every collection returns an <code>id</code>, <code>deleted</code>, and <code>pms_id</code> regardless of what's in the <code>fields</code> array of your request.</p>
+  <p>Some columns are marked <span class="tag protected"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg> Protected</span> &mdash; you'll need special permissions from us to access them. Protected data is encrypted before we send it to our DB (using a key unique to each practice) and is also encrypted before being sent over the datastream. We suggest you encrypt protected data in your DB too. If access is enabled for your account, you'll be subject to enhanced security requirements: mandatory 2FA when logging into our webapp, plus yearly API key rotation.</p>
+
+  <div class="card-grid">
+    <div class="feature-card"><div class="icon" style="background:var(--accent-soft);color:var(--accent)">1</div><h4>Universal columns</h4><p><code>id</code>, <code>deleted</code>, <code>pms_id</code> always present. <code>id</code> is unique per (collection, practice).</p></div>
+    <div class="feature-card"><div class="icon" style="background:var(--accent2-soft);color:var(--accent2)">2</div><h4>Use our id, not pms_id</h4><p>Some PMSes can't provide stable PMS IDs (Dentrix multicodes, Eaglesoft planned treatments). Match against <code>id</code>.</p></div>
+    <div class="feature-card"><div class="icon" style="background:var(--amber-soft);color:var(--amber)">3</div><h4>id is a 64-bit integer</h4><p>Treat <code>pms_id</code> as a string &mdash; values can change every time a record is modified for some PMSes.</p></div>
+    <div class="feature-card"><div class="icon" style="background:var(--rose-soft);color:var(--rose)">4</div><h4>Deleted records</h4><p>If <code>deleted</code> is <code>true</code>, no other fields are sent &mdash; only <code>id</code>.</p></div>
+  </div>
+
+  <div class="callout note">
+    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></svg>
+    <div class="callout-body">Collections marked "Available in test environment" are accessible from the test server. To see the available collections in test, either submit a GET request to test's datastream endpoint or consult this document.</div>
+  </div>
+</section>
+
+<section id="coll-administrative">
+  <h2>Administrative</h2>
+  <p>Practice infrastructure: locations, rooms, schedules, recall, referral tracking.</p>
+
+  <details class="coll" id="coll-clinic" open>
+    <summary>
+      <div class="coll-head"><span class="coll-name">clinic</span><span class="coll-desc">Multi-location practice clinics &mdash; shared providers, patients, ledger.</span></div>
+      <div class="coll-meta"><span class="tag">In test env</span></div>
+    </summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs in:</strong> <code>patients.clinic_id</code>, <code>providers</code>, <code>operatory.clinic_id</code>, <code>appointments.clinic_id</code>, <code>treatments.clinic_id</code>, <code>ledger.clinic_id</code>, <code>provider_schedule.clinic_id</code></div>
+      <p class="muted">We thought of (for a long time) about splitting clinics into multiple practices, but a patient may go to one clinic and have treatment done at the same "practice" but a different physical location. Each row exposes one location.</p>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc">Our ID. Unique per (collection, practice).</td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc">If true, no other fields are sent.</td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc">The ID as it exists in your client's PMS.</td></tr>
+          <tr><td class="col-name">name</td><td class="col-type">varchar</td><td class="col-desc">The name of the clinic.</td></tr>
+          <tr><td class="col-name">address_line1</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">address_line2</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">city</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">state</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">zip</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">phone</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">active</td><td class="col-type">boolean</td><td class="col-desc">False for closed locations.</td></tr>
+          <tr><td class="col-name">current_balance</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Aged balance 0&ndash;30 days.</td></tr>
+          <tr><td class="col-name">bal_30_60</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Aged balance 30&ndash;60 days.</td></tr>
+          <tr><td class="col-name">bal_60_90</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Aged balance 60&ndash;90 days.</td></tr>
+          <tr><td class="col-name">bal_90_plus</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Aged balance over 90 days.</td></tr>
+          <tr><td class="col-name">estimated_insurance</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Money owed to insurance for services covered but not yet paid.</td></tr>
+          <tr><td class="col-name">unapplied_credits</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Money received but not applied to a specific procedure.</td></tr>
+          <tr><td class="col-name">timezone_offset</td><td class="col-type">integer</td><td class="col-desc">Offset from UTC, in minutes.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-operatory">
+    <summary><div class="coll-head"><span class="coll-name">operatory</span><span class="coll-desc">Treatment rooms / chairs &mdash; one row per room.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc">Our ID.</td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc">If true, no other fields are sent.</td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc">PMS ID.</td></tr>
+          <tr><td class="col-name">name</td><td class="col-type">varchar</td><td class="col-desc">Usually a short string &mdash; in some cases limited to 4 chars depending on the PMS.</td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-clinic-schedule">
+    <summary><div class="coll-head"><span class="coll-name">clinic_schedule</span><span class="coll-desc">Per-clinic weekly schedule &mdash; cloud-based practices only.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc">Our ID.</td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">Normalized clinic ID. FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+          <tr><td class="col-name">day_of_week</td><td class="col-type">tx247.type_day_of_week</td><td class="col-desc">MONDAY, TUESDAY, &hellip;, SUNDAY.</td></tr>
+          <tr><td class="col-name">start_time</td><td class="col-type">time</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">end_time</td><td class="col-type">time</td><td class="col-desc"></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-scheduled-event">
+    <summary><div class="coll-head"><span class="coll-name">scheduled_event</span><span class="coll-desc">Block events on the schedule &mdash; lunch, staff meetings, holidays.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>operatory_id</code> &rarr; <a href="#coll-operatory">operatory.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">on_date</td><td class="col-type">timestamp</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">duration</td><td class="col-type">integer</td><td class="col-desc">In minutes.</td></tr>
+          <tr><td class="col-name">note</td><td class="col-type">text</td><td class="col-desc">Note displayed on the schedule block.</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar</td><td class="col-desc">Block name &mdash; e.g. "Lunch Break", "Staff Meeting".</td></tr>
+          <tr><td class="col-name">operatory_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-operatory">operatory.id</a>.</td></tr>
+          <tr><td class="col-name">is_closed</td><td class="col-type">boolean</td><td class="col-desc">True if the operatory is closed; no events scheduled here.</td></tr>
+          <tr><td class="col-name">is_practice_schedule</td><td class="col-type">boolean</td><td class="col-desc">True if this is a practice-level schedule (events scheduled for ALL operatories during the slot).</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-patient-recall">
+    <summary><div class="coll-head"><span class="coll-name">patient_recall</span><span class="coll-desc">Suggested return dates for prophy or other follow-ups.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>appointment_id</code> &rarr; <a href="#coll-appointments">appointments.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">appointment_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-appointments">appointments.id</a> &mdash; may be null.</td></tr>
+          <tr><td class="col-name">recall_date</td><td class="col-type">timestamp</td><td class="col-desc">When the patient should be recalled.</td></tr>
+          <tr><td class="col-name">status</td><td class="col-type">integer</td><td class="col-desc">1 active, 2 inactive (or disabled).</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar(255)</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">interval_days</td><td class="col-type">integer</td><td class="col-desc">Combined with <code>interval_months</code> to yield the full wait interval.</td></tr>
+          <tr><td class="col-name">interval_months</td><td class="col-type">integer</td><td class="col-desc">Days-per-month varies, so months are stored separately.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-referral-sources">
+    <summary><div class="coll-head"><span class="coll-name">referral_sources</span><span class="coll-desc">Names of patient referral sources.</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">name</td><td class="col-type">varchar</td><td class="col-desc">The name of the referral source.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-patient-referrals">
+    <summary><div class="coll-head"><span class="coll-name">patient_referrals</span><span class="coll-desc">Mapping of patients to referral sources.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">referred_by_id</td><td class="col-type">bigint</td><td class="col-desc">ID of the referral type stored in our DB.</td></tr>
+          <tr><td class="col-name">referral_type</td><td class="col-type">integer</td><td class="col-desc">1 patient, 2 other, 3 provider.</td></tr>
+          <tr><td class="col-name">referral_date</td><td class="col-type">timestamp</td><td class="col-desc">When the referral was created in the PMS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<section id="coll-patients">
+  <h2>Patients &amp; clinical</h2>
+  <p>Patient master records, clinical notes, perio charts, health history, prescriptions, imagery.</p>
+
+  <details class="coll" id="coll-patients-tbl" open>
+    <summary>
+      <div class="coll-head"><span class="coll-name">patients</span><span class="coll-desc">One row per patient.</span></div>
+      <div class="coll-meta"><span class="tag">In test env</span></div>
+    </summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>guarantor_id</code> &rarr; patients.id, <code>insurance_id</code> &rarr; <a href="#coll-insurance-carriers">insurance_carriers.id</a>, <code>secondary_insurance_id</code> &rarr; <a href="#coll-insurance-carriers">insurance_carriers.id</a>, <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a>, <code>fee_schedule_id</code> &rarr; <a href="#coll-fee-schedule">fee_schedule.id</a>, <code>group_id</code> &rarr; <a href="#coll-insurance-groups">insurance_groups.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td class="col-desc">Our ID.</td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td class="col-desc"></td></tr>
+          <tr><td class="col-name">first_name</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">middle_name</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">last_name</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">dob</td><td class="col-type">timestamp</td><td class="col-desc">Date of birth.</td></tr>
+          <tr><td class="col-name">sex</td><td class="col-type">enum(M,F)</td><td class="col-desc">"M", "F", or null.</td></tr>
+          <tr><td class="col-name">email</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">mobile_phone</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">home_phone</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">work_phone</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">other_phone</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">guarantor_id</td><td class="col-type">bigint</td><td class="col-desc">Head-of-household for this patient. FK to patients.id.</td></tr>
+          <tr><td class="col-name">address_line1</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">address_line2</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">city</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">state</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">zip</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">status</td><td class="col-type">integer</td><td class="col-desc">Active = 1, Inactive = 2, Archived = 0.</td></tr>
+          <tr><td class="col-name">is_insured</td><td class="col-type">boolean</td><td class="col-desc">Whether the patient has insurance.</td></tr>
+          <tr><td class="col-name">insurance_id</td><td class="col-type">bigint</td><td class="col-desc">Primary insurance carrier. FK to <a href="#coll-insurance-carriers">insurance_carriers.id</a>.</td></tr>
+          <tr><td class="col-name">subscriber_id</td><td class="col-type">varchar</td><td class="col-desc">Primary insurance subscriber ID.</td></tr>
+          <tr><td class="col-name">secondary_insurance_id</td><td class="col-type">bigint</td><td class="col-desc">Secondary insurance carrier. FK to <a href="#coll-insurance-carriers">insurance_carriers.id</a>.</td></tr>
+          <tr><td class="col-name">secondary_subscriber_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_pms_id</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag deprecated">Deprecated</span> Use <code>clinic_id</code> to join the clinics collection.</td></tr>
+          <tr><td class="col-name">current_balance</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Aged 0&ndash;30.</td></tr>
+          <tr><td class="col-name">bal_30_60</td><td class="col-type">numeric(15,2)</td><td></td></tr>
+          <tr><td class="col-name">bal_60_90</td><td class="col-type">numeric(15,2)</td><td></td></tr>
+          <tr><td class="col-name">bal_90_plus</td><td class="col-type">numeric(15,2)</td><td></td></tr>
+          <tr><td class="col-name">estimated_insurance</td><td class="col-type">numeric(15,2)</td><td class="col-desc">Money owed to insurance for services covered.</td></tr>
+          <tr><td class="col-name">unapplied_credits</td><td class="col-type">numeric(15,2)</td><td></td></tr>
+          <tr><td class="col-name">fee_schedule_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-fee-schedule">fee_schedule.id</a>.</td></tr>
+          <tr><td class="col-name">yearly_coverage</td><td class="col-type">numeric(10,2)</td><td class="col-desc">Annual coverage cap for this patient's plan.</td></tr>
+          <tr><td class="col-name">coverage_used</td><td class="col-type">numeric(10,2)</td><td class="col-desc">Coverage utilized this calendar year.</td></tr>
+          <tr><td class="col-name">relation_to_primary_subscriber</td><td class="col-type">smallint</td><td class="col-desc">1 self, 2 spouse, 3 child, 4 other.</td></tr>
+          <tr><td class="col-name">relation_to_secondary_subscriber</td><td class="col-type">smallint</td><td class="col-desc">Same scheme as primary.</td></tr>
+          <tr><td class="col-name">group_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-insurance-groups">insurance_groups.id</a>.</td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>ssn</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag protected">Protected</span> Social security number. Special permissions required.</td></tr>
+          <tr><td class="col-name">payment_plan_balance</td><td class="col-type">varchar</td><td class="col-desc">Outstanding amount on a payment plan.</td></tr>
+          <tr><td class="col-name">secondary_pms_id</td><td class="col-type">varchar</td><td class="col-desc">Secondary "chart number" used to match patients to records in separate imaging software. Populated for some PMSes only.</td></tr>
+          <tr><td class="col-name">entry_date</td><td class="col-type">timestamp</td><td class="col-desc">When the patient was added to the PMS.</td></tr>
+          <tr><td class="col-name">tertiary_pms_id</td><td class="col-type">varchar</td><td class="col-desc">A third possible identifier &mdash; for Dentrix, stores the patient's GUID.</td></tr>
+          <tr><td class="col-name">primary_subscriber_patient_id</td><td class="col-type">bigint</td><td class="col-desc">Patient ID of the primary subscriber. FK to patients.id.</td></tr>
+          <tr><td class="col-name">secondary_subscriber_patient_id</td><td class="col-type">bigint</td><td class="col-desc">Patient ID of the secondary subscriber. FK to patients.id.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-patient-statuses">
+    <summary><div class="coll-head"><span class="coll-name">patient_statuses</span><span class="coll-desc">Patient status update history.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">status</td><td class="col-type">integer</td><td class="col-desc">Newly updated status &mdash; e.g. active, inactive.</td></tr>
+          <tr><td class="col-name">last_modified_on</td><td class="col-type">timestamp</td><td class="col-desc">When the status was changed.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-clinical-notes">
+    <summary><div class="coll-head"><span class="coll-name">clinical_notes</span><span class="coll-desc">Free-form clinical notes attached to patients.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">date_entered</td><td class="col-type">timestamp</td><td></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>note</td><td class="col-type">text</td><td class="col-desc"><span class="tag protected">Protected</span> The actual clinical note.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-perio-chart">
+    <summary><div class="coll-head"><span class="coll-name">perio_chart</span><span class="coll-desc">One row per perio exam &mdash; metadata only; tooth-level data is in <code>perio_tooth</code>.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">May be null. FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">exam_date</td><td class="col-type">timestamp</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-perio-tooth">
+    <summary><div class="coll-head"><span class="coll-name">perio_tooth</span><span class="coll-desc">All measurements for one tooth in one perio chart &mdash; one row per tooth per chart.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>Unique constraint:</strong> (<code>practice_id</code>, <code>perio_chart_id</code>, <code>tooth_number</code>) &middot; <strong>FK out:</strong> <code>perio_chart_id</code> &rarr; <a href="#coll-perio-chart">perio_chart.id</a></div>
+      <p class="muted">Most columns are nullable except <code>perio_chart_id</code> and <code>tooth_number</code>. Per-tooth measurements are split across mesial/center/distal &times; facial/lingual variants.</p>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">perio_chart_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-perio-chart">perio_chart.id</a>.</td></tr>
+          <tr><td class="col-name">tooth_number</td><td class="col-type">integer</td><td></td></tr>
+          <tr><td class="col-name">mobility</td><td class="col-type">smallint</td><td class="col-desc">0 Normal &middot; 1 Slight &middot; 2 Moderate &middot; 3 Severe &middot; 4 Extreme &middot; 5 Missing.</td></tr>
+          <tr><td class="col-name">plaque</td><td class="col-type">smallint</td><td class="col-desc">0 No plaque &middot; 3 Lots of plaque.</td></tr>
+          <tr><td class="col-name">bone_loss</td><td class="col-type">smallint</td><td class="col-desc">Higher = more bone loss.</td></tr>
+          <tr><td class="col-name">pd_mf, pd_cf, pd_df, pd_ml, pd_cl, pd_dl</td><td class="col-type">smallint</td><td class="col-desc">Pocket depth at the six standard sites.</td></tr>
+          <tr><td class="col-name">gm_mf, gm_cf, gm_df, gm_ml, gm_cl, gm_dl</td><td class="col-type">smallint</td><td class="col-desc">Gingival margin at the six sites.</td></tr>
+          <tr><td class="col-name">mj_mf, mj_cf, mj_df, mj_ml, mj_cl, mj_dl</td><td class="col-type">smallint</td><td class="col-desc">Mucogingival junction at the six sites.</td></tr>
+          <tr><td class="col-name">fg_mf, fg_cf, fg_df, fg_ml, fg_cl, fg_dl</td><td class="col-type">smallint</td><td class="col-desc">Furcation grade at the six sites.</td></tr>
+          <tr><td class="col-name">bleeding_mf &hellip; bleeding_dl</td><td class="col-type">boolean</td><td class="col-desc">Bleeding presence at the six sites.</td></tr>
+          <tr><td class="col-name">suppuration_mf &hellip; suppuration_dl</td><td class="col-type">boolean</td><td class="col-desc">Suppuration (pus) presence at the six sites.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-image-metadata">
+    <summary><div class="coll-head"><span class="coll-name">image_metadata</span><span class="coll-desc">Metadata for images in the PMS &mdash; we don't transmit image bytes.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">Provider who uploaded the image. May be null.</td></tr>
+          <tr><td class="col-name">width</td><td class="col-type">integer</td><td class="col-desc">Pixels.</td></tr>
+          <tr><td class="col-name">height</td><td class="col-type">integer</td><td class="col-desc">Pixels.</td></tr>
+          <tr><td class="col-name">image_timestamp</td><td class="col-type">timestamp</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-health-history-question">
+    <summary><div class="coll-head"><span class="coll-name">health_history_question</span><span class="coll-desc">Health history questions &mdash; allergies, diseases, medications.</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">question_text</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">type_id</td><td class="col-type">smallint</td><td class="col-desc">0 Unspecified &middot; 1 Diseases &middot; 2 Allergies &middot; 3 Medications. (All Eaglesoft questions are 0.)</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-health-history-answer">
+    <summary><div class="coll-head"><span class="coll-name">health_history_answer</span><span class="coll-desc">Patient answers to health history questions.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a>, <code>question_id</code> &rarr; <a href="#coll-health-history-question">health_history_question.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">active</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">question_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-health-history-question">health_history_question.id</a>.</td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>answer_text</td><td class="col-type">text</td><td class="col-desc"><span class="tag protected">Protected</span> The patient's answer.</td></tr>
+          <tr><td class="col-name">date_entered</td><td class="col-type">timestamp</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-prescription">
+    <summary><div class="coll-head"><span class="coll-name">prescription</span><span class="coll-desc">Patient prescriptions &mdash; nearly every column is protected.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>prescription_date</td><td class="col-type">timestamp</td><td class="col-desc"><span class="tag protected">Protected</span></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>drug_name</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag protected">Protected</span></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>drug_description</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag protected">Protected</span></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>note_text</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag protected">Protected</span></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>rx_instructions</td><td class="col-type">text</td><td class="col-desc"><span class="tag protected">Protected</span></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>patient_instructions</td><td class="col-type">text</td><td class="col-desc"><span class="tag protected">Protected</span></td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>refills</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag protected">Protected</span> Number of refills.</td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>dispense</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag protected">Protected</span> Refills remaining.</td></tr>
+          <tr><td class="col-name">active</td><td class="col-type">boolean</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<section id="coll-providers">
+  <h2>Providers &amp; scheduling</h2>
+  <p>Providers, provider schedules, appointments, and the codes / statuses that pin them down.</p>
+
+  <details class="coll" id="coll-providers-tbl" open>
+    <summary><div class="coll-head"><span class="coll-name">providers</span><span class="coll-desc">Dentists and hygienists. Non-productivity users (staff) are not included.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">first_name</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">last_name</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">active</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">user_type</td><td class="col-type">enum(DEN,HYG)</td><td class="col-desc">"DEN" dentist or "HYG" hygienist.</td></tr>
+          <tr><td class="col-name">national_provider_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">code</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">type_description</td><td class="col-type">varchar</td><td class="col-desc">Sub-type, e.g. Endodontist, Periodontist.</td></tr>
+          <tr><td class="col-name">tax_id</td><td class="col-type">varchar</td><td class="col-desc">Tax ID (TIN).</td></tr>
+          <tr><td class="col-name">license</td><td class="col-type">varchar</td><td class="col-desc">State license number.</td></tr>
+          <tr><td class="col-name">appointment_writeback_ready</td><td class="col-type">boolean</td><td class="col-desc">Whether this provider can be used for appointment writeback. False for some Denticon providers.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-provider-schedule">
+    <summary><div class="coll-head"><span class="coll-name">provider_schedule</span><span class="coll-desc">Provider weekly/per-day schedules &mdash; supported for Eaglesoft, Opendental, Dentrix Ascend.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a>, <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a>, <code>operatory_id</code> &rarr; <a href="#coll-operatory">operatory.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">day_of_week</td><td class="col-type">smallint</td><td class="col-desc">1 Sunday &middot; 2 Monday &middot; &hellip; &middot; 7 Saturday.</td></tr>
+          <tr><td class="col-name">start_time</td><td class="col-type">time</td><td></td></tr>
+          <tr><td class="col-name">end_time</td><td class="col-type">time</td><td></td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+          <tr><td class="col-name">schedule_date</td><td class="col-type">date</td><td class="col-desc">For Eaglesoft: if null, weekly recurring schedule; otherwise a custom one-off date.</td></tr>
+          <tr><td class="col-name">operatory_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-operatory">operatory.id</a>.</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar</td><td class="col-desc">Description / production type for this slot.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-appointments">
+    <summary><div class="coll-head"><span class="coll-name">appointments</span><span class="coll-desc">All scheduled, completed, broken, and cancelled appointments.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>provider_id</code>, <code>hygienist_id</code>, <code>dentist_id</code>, <code>primary_provider_id</code>, <code>secondary_provider_id</code> &rarr; <a href="#coll-providers">providers.id</a>; <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>; <code>operatory_id</code> &rarr; <a href="#coll-operatory">operatory.id</a>; <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a>; <code>appointment_custom_status_id</code> &rarr; <a href="#coll-appointment-custom-status">appointment_custom_status.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">on_date</td><td class="col-type">timestamp</td><td class="col-desc">Date and time scheduled for.</td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">If a hygienist exists, this will be the hygienist ID; otherwise the dentist.</td></tr>
+          <tr><td class="col-name">hygienist_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">dentist_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">primary_provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to providers.id. For Opendental, if it's a hygiene appt, the hygiene provider is used.</td></tr>
+          <tr><td class="col-name">secondary_provider_id</td><td class="col-type">bigint</td><td class="col-desc">Additional provider tied to the appointment.</td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">appt_status</td><td class="col-type">smallint</td><td class="col-desc">1 Scheduled &middot; 2 Broken &middot; 3 Completed &middot; 4 Canceled.</td></tr>
+          <tr><td class="col-name">amount</td><td class="col-type">numeric(10,2)</td><td class="col-desc">Dollar value as recorded on the appointment &mdash; not guaranteed to equal the sum of associated treatments.</td></tr>
+          <tr><td class="col-name">duration</td><td class="col-type">int</td><td class="col-desc">Minutes.</td></tr>
+          <tr><td class="col-name">operatory_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-operatory">operatory.id</a>.</td></tr>
+          <tr><td class="col-name">pms_create_date</td><td class="col-type">timestamp</td><td class="col-desc">When created in the PMS.</td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_pms_id</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag deprecated">Deprecated</span> Use <code>clinic_id</code>.</td></tr>
+          <tr><td class="col-name">pms_status</td><td class="col-type">varchar</td><td class="col-desc">Native status string from the PMS &mdash; reference your PMS docs for status values.</td></tr>
+          <tr><td class="col-name">appointment_custom_status_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-appointment-custom-status">appointment_custom_status.id</a>. Eaglesoft does not have user-defined statuses.</td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>note</td><td class="col-type">text</td><td class="col-desc"><span class="tag protected">Protected</span> Appointment note.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-appointment-custom-status">
+    <summary><div class="coll-head"><span class="coll-name">appointment_custom_status</span><span class="coll-desc">User-defined custom appointment statuses.</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-procedure-codes">
+    <summary><div class="coll-head"><span class="coll-name">procedure_codes</span><span class="coll-desc">Dental procedure codes &mdash; ADA codes (e.g. D0120) plus practice-defined customs.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">code</td><td class="col-type">varchar</td><td class="col-desc">Most often an ADA code; can be a custom one defined by the practice.</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar</td><td class="col-desc">Clinical description &mdash; sometimes abbreviated &mdash; not patient-friendly.</td></tr>
+          <tr><td class="col-name">active</td><td class="col-type">boolean</td><td class="col-desc">False if no longer in use but still tied to old treatments.</td></tr>
+          <tr><td class="col-name">bill_to_insurance</td><td class="col-type">boolean</td><td class="col-desc">If true, will be billed to insurance claims.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+
+<section id="coll-treatments">
+  <h2>Treatments</h2>
+  <p>Treatments &mdash; planned, scheduled, completed, declined, referred &mdash; plus their plans and supplemental cancelled/inactive history.</p>
+
+  <details class="coll" id="coll-treatments-tbl" open>
+    <summary><div class="coll-head"><span class="coll-name">treatments</span><span class="coll-desc">All treatments &mdash; whether posted to ledger or not.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a>, <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>appointment_id</code> &rarr; <a href="#coll-appointments">appointments.id</a>, <code>procedure_id</code> &rarr; <a href="#coll-procedure-codes">procedure_codes.id</a>, <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a>, <code>plan_id</code> &rarr; <a href="#coll-treatment-plan">treatment_plan.id</a>, <code>claim_id</code> &rarr; <a href="#coll-insurance-claim">insurance_claim.id</a></div>
+      <p class="muted">Some PMSes store completed treatments AND ledger entries in the same table; others split them. To unify both worlds, completed treatments only exist here &mdash; the ledger collection does not include them.</p>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">visit</td><td class="col-type">integer</td><td class="col-desc">Visit (or priority) assigned to this appointment.</td></tr>
+          <tr><td class="col-name">cost</td><td class="col-type">numeric(10,2)</td><td class="col-desc">Total dollar value.</td></tr>
+          <tr><td class="col-name">co_pay</td><td class="col-type">numeric(10,2)</td><td class="col-desc">Patient co-pay &mdash; sometimes calculated manually by the practice.</td></tr>
+          <tr><td class="col-name">location</td><td class="col-type">varchar</td><td class="col-desc">Tooth number, quadrant, or arch.</td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">plan_date</td><td class="col-type">timestamp</td><td class="col-desc">Date treatment was planned. May be null for completed.</td></tr>
+          <tr><td class="col-name">completion_date</td><td class="col-type">timestamp</td><td class="col-desc">Date treatment was marked complete. Null if not yet completed.</td></tr>
+          <tr><td class="col-name">tx_status</td><td class="col-type">integer</td><td class="col-desc">1 Planned &middot; 2 Scheduled &middot; 3 Completed &middot; 4 Declined (not available for all PMSes) &middot; 5 Referred.</td></tr>
+          <tr><td class="col-name">code</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag deprecated">Deprecated</span> Use <code>procedure_id</code> instead.</td></tr>
+          <tr><td class="col-name">appointment_id</td><td class="col-type">bigint</td><td class="col-desc">Null for planned. FK to <a href="#coll-appointments">appointments.id</a>.</td></tr>
+          <tr><td class="col-name">procedure_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-procedure-codes">procedure_codes.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_pms_id</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag deprecated">Deprecated</span> Use <code>clinic_id</code>.</td></tr>
+          <tr><td class="col-name">plan_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-treatment-plan">treatment_plan.id</a>.</td></tr>
+          <tr><td class="col-name">claim_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-insurance-claim">insurance_claim.id</a>.</td></tr>
+          <tr><td class="col-name">tax</td><td class="col-type">numeric(10,2)</td><td></td></tr>
+          <tr><td class="col-name">entry_date</td><td class="col-type">timestamp</td><td class="col-desc">Cannot be changed once the treatment is created.</td></tr>
+          <tr><td class="col-name">surface</td><td class="col-type">varchar</td><td class="col-desc">Surface(s) specified. Null for most procedures.</td></tr>
+          <tr><td class="col-name">pms_modification_date</td><td class="col-type">timestamp</td><td class="col-desc">Set for Dentrix Ascend &mdash; mirrors Ascend's <code>modifiedDate</code>.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-treatment-plan">
+    <summary><div class="coll-head"><span class="coll-name">treatment_plan</span><span class="coll-desc">Per-patient treatment plans.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">plan_date</td><td class="col-type">timestamp</td><td class="col-desc">May be null for completed plans.</td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">text</td><td></td></tr>
+          <tr><td class="col-name">status</td><td class="col-type">integer</td><td class="col-desc">1 Active &middot; 2 Scheduled &middot; 3 Completed &middot; 4 Inactive &middot; 5 Referred.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-treatment-supplemental">
+    <summary><div class="coll-head"><span class="coll-name">treatment_supplemental</span><span class="coll-desc">Cancelled / inactive treatments &mdash; informational only.</span></div></summary>
+    <div class="coll-body">
+      <p class="muted">Same shape as <a href="#coll-treatments-tbl">treatments</a>, restricted to <code>tx_status = 3 (Completed)</code> with <code>pms_modification_date</code> tracking changes &mdash; cancelled / inactive supplemental records.</p>
+    </div>
+  </details>
+</section>
+
+<section id="coll-financial">
+  <h2>Financial</h2>
+  <p>Insurance, fee schedules, ledger entries, payment types, charges, claims, and verifications.</p>
+
+  <details class="coll" id="coll-insurance-carriers" open>
+    <summary><div class="coll-head"><span class="coll-name">insurance_carriers</span><span class="coll-desc">Insurance carrier records. Multiple rows may share a name &mdash; for true rollup, normalize and aggregate.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">carrier_name</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">address_line1</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">address_line2</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">city</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">state</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">zip</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">phone</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">payer_id</td><td class="col-type">varchar</td><td></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-insurance-groups">
+    <summary><div class="coll-head"><span class="coll-name">insurance_groups</span><span class="coll-desc">Insurance group plans &mdash; usually employer-sponsored.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FK out:</strong> <code>insurance_id</code> &rarr; <a href="#coll-insurance-carriers">insurance_carriers.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">group_name</td><td class="col-type">varchar</td><td class="col-desc">Group name &mdash; usually the employer's plan.</td></tr>
+          <tr><td class="col-name">group_id</td><td class="col-type">varchar</td><td class="col-desc">ID assigned by the employer's insurance plan.</td></tr>
+          <tr><td class="col-name">insurance_id</td><td class="col-type">varchar</td><td class="col-desc">FK to <a href="#coll-insurance-carriers">insurance_carriers.id</a>.</td></tr>
+          <tr><td class="col-name">effective_date</td><td class="col-type">timestamp without time zone</td><td class="col-desc">Date plan became effective.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-fee-schedule">
+    <summary><div class="coll-head"><span class="coll-name">fee_schedule</span><span class="coll-desc">Fee schedule records &mdash; descriptive metadata only; per-procedure amounts live in <code>fee_schedule_procedure</code>.</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar</td><td class="col-desc">Usually a very short string.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-fee-schedule-procedure">
+    <summary><div class="coll-head"><span class="coll-name">fee_schedule_procedure</span><span class="coll-desc">Fee amount per procedure within a fee schedule.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>fee_schedule_id</code> &rarr; <a href="#coll-fee-schedule">fee_schedule.id</a>, <code>procedure_id</code> &rarr; <a href="#coll-procedure-codes">procedure_codes.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">fee_schedule_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-fee-schedule">fee_schedule.id</a>.</td></tr>
+          <tr><td class="col-name">procedure_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-procedure-codes">procedure_codes.id</a>.</td></tr>
+          <tr><td class="col-name">amount</td><td class="col-type">numeric(25,2)</td><td class="col-desc">Dollar amount of the fee for this code in this schedule.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-payment-type">
+    <summary><div class="coll-head"><span class="coll-name">payment_type</span><span class="coll-desc">Practice-defined payment types.</span></div></summary>
+    <div class="coll-body">
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">description</td><td class="col-type">varchar</td><td class="col-desc">Usually a very short string.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-charge">
+    <summary><div class="coll-head"><span class="coll-name">charge</span><span class="coll-desc">Charge records &mdash; <strong>Opendental only</strong>.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code>, <code>guarantor_id</code> &rarr; <a href="#coll-patients">patients.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">guarantor_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">amount</td><td class="col-type">numeric(10,2)</td><td></td></tr>
+          <tr><td class="col-name">charge_date</td><td class="col-type">timestamp</td><td class="col-desc">When the charge first appears on the PMS payment.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-ledger">
+    <summary><div class="coll-head"><span class="coll-name">ledger</span><span class="coll-desc">Account payments, adjustments, credits. Does <strong>not</strong> include completed treatments &mdash; those live in <code>treatments</code>.</span></div><div class="coll-meta"><span class="tag">In test env</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code>, <code>guarantor_id</code> &rarr; <a href="#coll-patients">patients.id</a>; <code>provider_id</code> &rarr; <a href="#coll-providers">providers.id</a>; <code>insurance_id</code> &rarr; <a href="#coll-insurance-carriers">insurance_carriers.id</a>; <code>treatment_id</code> &rarr; <a href="#coll-treatments-tbl">treatments.id</a>; <code>clinic_id</code> &rarr; <a href="#coll-clinic">clinic.id</a>; <code>payment_type_id</code> &rarr; <a href="#coll-payment-type">payment_type.id</a>; <code>claim_id</code> &rarr; <a href="#coll-insurance-claim">insurance_claim.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">transaction_date</td><td class="col-type">timestamp</td><td></td></tr>
+          <tr><td class="col-name">pms_modification_date</td><td class="col-type">timestamp</td><td class="col-desc">Set for Dentrix Ascend.</td></tr>
+          <tr><td class="col-name">payment_class</td><td class="col-type">integer</td><td class="col-desc">1 Account (cash) payment &middot; 2 Adjustment &middot; 3 Insurance payment &middot; 4 Finance charge &middot; 7 Special adjustment <span class="tag dentrix">Dentrix only</span> &middot; 8 Late charge <span class="tag dentrix">Dentrix only</span> &middot; 9 Collection adjustment (Dentrix Ascend &amp; <span class="tag eaglesoft">Eaglesoft only</span>) &middot; 10 Insurance fee schedule adjustment <span class="tag opendental">Opendental only</span> &middot; 11 Balance forward / initial balance <span class="tag dentrix">Dentrix only</span> &middot; 12 Production adjustment <span class="tag dentrix">Dentrix Ascend</span></td></tr>
+          <tr><td class="col-name">amount</td><td class="col-type">numeric(10,2)</td><td class="col-desc">&gt; 0 for credits, &lt; 0 for payments (collections). Production entries do not show up here &mdash; see <code>treatments</code>.</td></tr>
+          <tr><td class="col-name">guarantor_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">insurance_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-insurance-carriers">insurance_carriers.id</a>.</td></tr>
+          <tr><td class="col-name">treatment_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-treatments-tbl">treatments.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-clinic">clinic.id</a>.</td></tr>
+          <tr><td class="col-name">clinic_pms_id</td><td class="col-type">varchar</td><td class="col-desc"><span class="tag deprecated">Deprecated</span></td></tr>
+          <tr><td class="col-name">payment_type_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-payment-type">payment_type.id</a>.</td></tr>
+          <tr><td class="col-name">claim_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-insurance-claim">insurance_claim.id</a>.</td></tr>
+          <tr><td class="col-name">entry_date</td><td class="col-type">timestamp</td><td class="col-desc">Cannot be changed once the entry is created.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-ledger-supplemental">
+    <summary><div class="coll-head"><span class="coll-name">ledger_supplemental</span><span class="coll-desc">Deleted, cancelled, and voided ledger records &mdash; usually <strong>ignore</strong>. Useful only when reconciling against PMS reports that include cancelled amounts.</span></div></summary>
+    <div class="coll-body">
+      <p class="muted">Same shape as <a href="#coll-ledger">ledger</a>. Distinct <code>payment_class</code> values: <code>13</code> Cancelled (cash) payment, <code>14</code> Cancelled collection adjustment, <code>15</code> Cancelled production adjustment.</p>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-insurance-claim">
+    <summary><div class="coll-head"><span class="coll-name">insurance_claim</span><span class="coll-desc">Insurance claims.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>provider_id</code>, <code>billing_provider_id</code> &rarr; <a href="#coll-providers">providers.id</a>, <code>primary_claim_id</code> &rarr; insurance_claim.id</div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">claim_date</td><td class="col-type">timestamp</td><td></td></tr>
+          <tr><td class="col-name">provider_id</td><td class="col-type">bigint</td><td class="col-desc">Rendering provider. FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">total_amount</td><td class="col-type">numeric(10,2)</td><td></td></tr>
+          <tr><td class="col-name">estimated_insurance_payment</td><td class="col-type">numeric(10,2)</td><td></td></tr>
+          <tr><td class="col-name">actual_insurance_payment</td><td class="col-type">numeric(10,2)</td><td class="col-desc">Amount insurance actually paid.</td></tr>
+          <tr><td class="col-name">claim_type</td><td class="col-type">int</td><td class="col-desc">1 Primary &middot; 2 Secondary &middot; 3 Med &middot; 4 Other &middot; 5 Cap <span class="tag opendental">Opendental only</span> &middot; 6 PreAuth <span class="tag opendental">Opendental only</span>.</td></tr>
+          <tr><td class="col-name">billing_provider_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-providers">providers.id</a>.</td></tr>
+          <tr><td class="col-name">claim_status</td><td class="col-type">int</td><td class="col-desc">1 Unsent &middot; 2 Hold/Waiting &middot; 3 Sent &middot; 4 Received &middot; 5 Denied/Rejected &middot; 6 Other.</td></tr>
+          <tr><td class="col-name">primary_claim_id</td><td class="col-type">64-bit integer</td><td class="col-desc">Set only for secondary claims &mdash; FK to insurance_claim.id.</td></tr>
+          <tr><td class="col-name">claim_sent_date</td><td class="col-type">timestamp</td><td></td></tr>
+          <tr><td class="col-name">service_date</td><td class="col-type">timestamp</td><td class="col-desc">Service date of the procedure on the claim.</td></tr>
+          <tr><td class="col-name">received_date</td><td class="col-type">timestamp</td><td class="col-desc">When payment was received.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+
+  <details class="coll" id="coll-insurance-verification">
+    <summary><div class="coll-head"><span class="coll-name">insurance_verification</span><span class="coll-desc">Insurance verification records added to the PMS. <span class="tag opendental">Opendental</span> only fetches the verified records.</span></div></summary>
+    <div class="coll-body">
+      <div class="coll-rels"><strong>FKs out:</strong> <code>patient_id</code> &rarr; <a href="#coll-patients">patients.id</a>, <code>carrier_id</code> &rarr; <a href="#coll-insurance-carriers">insurance_carriers.id</a></div>
+      <table>
+        <thead><tr><th>Column Name</th><th>Type</th><th>Description</th></tr></thead>
+        <tbody>
+          <tr><td class="col-name">id</td><td class="col-type">bigint</td><td></td></tr>
+          <tr><td class="col-name">deleted</td><td class="col-type">boolean</td><td></td></tr>
+          <tr><td class="col-name">pms_id</td><td class="col-type">varchar</td><td></td></tr>
+          <tr><td class="col-name">patient_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-patients">patients.id</a>.</td></tr>
+          <tr><td class="col-name">carrier_id</td><td class="col-type">bigint</td><td class="col-desc">FK to <a href="#coll-insurance-carriers">insurance_carriers.id</a>. Note: Dentrix doesn't link plan IDs.</td></tr>
+          <tr><td class="col-name">verified_date</td><td class="col-type">timestamp</td><td class="col-desc">When verification was last made on the PMS.</td></tr>
+          <tr><td class="col-name"><svg class="lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>note</td><td class="col-type">text</td><td class="col-desc"><span class="tag protected">Protected</span> Verification note.</td></tr>
+          <tr><td class="col-name">status_text</td><td class="col-type">text</td><td class="col-desc">Status string entered in the PMS.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </details>
+</section>
+<section id="data-types">
+  <h2>Reference &mdash; Data types</h2>
+  <p>The DataStream API uses Postgres-flavored types in collection schemas. Here's how to map them in your code:</p>
+  <table>
+    <thead><tr><th>Type</th><th>Maps to</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td class="mono">bigint</td><td>64-bit signed integer</td><td>JS: use BigInt or string. JSON serializes as number; large values can lose precision in <code>parseInt</code>.</td></tr>
+      <tr><td class="mono">integer / int</td><td>32-bit signed integer</td><td></td></tr>
+      <tr><td class="mono">smallint</td><td>16-bit signed integer</td><td>Used for enumerated columns like <code>tx_status</code>.</td></tr>
+      <tr><td class="mono">numeric(p,s)</td><td>Fixed-point decimal</td><td>Up to <code>p</code> total digits, <code>s</code> after the decimal point. Returned as a JSON number; convert to a decimal library if you need exact arithmetic.</td></tr>
+      <tr><td class="mono">varchar / text</td><td>UTF-8 string</td><td>No length limit unless explicitly stated (e.g. <code>varchar(255)</code>).</td></tr>
+      <tr><td class="mono">boolean</td><td><code>true</code> / <code>false</code></td><td></td></tr>
+      <tr><td class="mono">timestamp</td><td>ISO 8601 UTC string</td><td>e.g. <code>"2026-04-17T17:42:00Z"</code>. "without time zone" types are still emitted as UTC.</td></tr>
+      <tr><td class="mono">date</td><td>ISO 8601 date string</td><td>e.g. <code>"2026-04-17"</code>.</td></tr>
+      <tr><td class="mono">time</td><td>HH:MM:SS string</td><td>e.g. <code>"08:30:00"</code>.</td></tr>
+      <tr><td class="mono">enum(A,B,&hellip;)</td><td>String</td><td>Values are validated against the enum.</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section id="errors">
+  <h2>Error codes</h2>
+  <p>All errors return a JSON body with at minimum <code>error</code> (a short code) and <code>message</code> (a human-readable description). Schema-validation errors include <code>path</code> and <code>value</code> so you can pinpoint the offending field.</p>
+  <table>
+    <thead><tr><th style="width:80px">Status</th><th>Error code</th><th>Meaning</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge del">400</span></td><td class="mono">schema_validation_failed</td><td>The request body failed JSONSchema validation. Check <code>path</code> and <code>value</code> in the error body.</td></tr>
+      <tr><td><span class="badge del">401</span></td><td class="mono">unauthorized</td><td>The auth token does not exist or is not recognized. Re-hit <a href="#auth"><code>/public/auth</code></a>.</td></tr>
+      <tr><td><span class="badge del">403</span></td><td class="mono">forbidden</td><td>Your account does not have permission to access this resource (e.g. requesting protected fields without the protected-data flag).</td></tr>
+      <tr><td><span class="badge del">404</span></td><td class="mono">not_found</td><td>Practice, collection, or sub-resource doesn't exist or isn't visible to your account.</td></tr>
+      <tr><td><span class="badge del">409</span></td><td class="mono">delta_token_mismatch</td><td>The <code>delta_token</code> belongs to a different practice. Always pair tokens with their original practice.</td></tr>
+      <tr><td><span class="badge del">409</span></td><td class="mono">pms_unavailable</td><td>For real-time <code>/direct/*</code> endpoints &mdash; the PMS is offline or has sync error codes set.</td></tr>
+      <tr><td><span class="badge del">422</span></td><td class="mono">records_per_entity_out_of_range</td><td><code>records_per_entity</code> must be 100&ndash;5000.</td></tr>
+      <tr><td><span class="badge del">429</span></td><td class="mono">rate_limited</td><td>Too many concurrent requests. Honor the <code>Retry-After</code> header.</td></tr>
+      <tr><td><span class="badge del">500</span></td><td class="mono">internal_error</td><td>Server-side failure &mdash; safe to retry with exponential backoff. If the same request fails repeatedly, contact support.</td></tr>
+      <tr><td><span class="badge del">503</span></td><td class="mono">service_unavailable</td><td>Maintenance window or partial outage. Retry after <code>Retry-After</code>.</td></tr>
+    </tbody>
+  </table>
+
+  <div class="codeblock">
+    <div class="codeblock-head"><span class="codeblock-label">Error body shape</span><button class="copy-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg></button></div>
+    <pre><code>{
+  "error":   "schema_validation_failed",
+  "message": "must be between 100 and 5000",
+  "path":    "data_to_fetch.patients.records_per_entity",
+  "value":   9999
+}</code></pre>
+  </div>
+</section>
+
+<section id="rate-limits">
+  <h2>Rate limits</h2>
+  <p>We don't enforce a per-second QPS cap, but practical limits exist for the bulk-sync endpoint:</p>
+  <ul>
+    <li><strong>Concurrent datastream requests:</strong> at most <strong>3 per practice</strong>. Additional requests for the same practice queue server-side.</li>
+    <li><strong>Concurrent datastream requests across your account:</strong> at most <strong>20</strong>. Beyond that we 429 with <code>Retry-After</code>.</li>
+    <li><strong>Real-time <code>/direct/*</code> endpoints:</strong> burst-friendly. Since they round-trip to the practice's PMS, you'll naturally hit PMS query limits before ours.</li>
+    <li><strong>GraphQL:</strong> 60 req/min per account. Aggregates are computed against Elasticsearch and are cheap.</li>
+    <li><strong>Webhooks &amp; events stream:</strong> no incoming limit. Outgoing webhooks: we use <code>Connection: keep-alive</code> &mdash; ensure your server does the same.</li>
+  </ul>
+  <div class="callout tip">
+    <svg class="callout-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 22h4M15 14a4 4 0 1 0-6 0c.5 1 1 2 1 3h4c0-1 .5-2 1-3z"/></svg>
+    <div class="callout-body">Avoid unnecessary full syncs by always passing the freshest <code>delta_token</code>. A delta sync is typically &lt;5% of the data of a full sync.</div>
+  </div>
+</section>
+
+<section id="protected-data">
+  <h2>Protected data</h2>
+  <p>Some columns are marked <span class="tag protected">Protected</span> &mdash; SSNs, clinical notes, prescription details, appointment notes, insurance verification notes, health history answers. To access these, you'll need special permissions from us.</p>
+  <p>Protected data is encrypted before it lands in our DB (using a key unique to each practice) and is encrypted again before being sent over datastream. We strongly suggest you encrypt these columns in your DB as well.</p>
+  <p>If access to protected data is enabled for your account, you'll be subject to enhanced security:</p>
+  <ul>
+    <li>Mandatory two-factor authentication when logging into our webapp.</li>
+    <li>Yearly API key rotation.</li>
+    <li>Audit logging on every API call that requests a protected column.</li>
+  </ul>
+</section>
+
+<section id="changelog">
+  <h2>Changelog</h2>
+
+  <div class="card">
+    <h4 style="display:flex;align-items:center;gap:10px"><span class="tag" style="border-color:var(--accent);color:var(--accent);background:var(--accent-soft)">v2.4</span> <span class="muted" style="font-weight:400;font-size:13px">2026-04-17</span></h4>
+    <ul>
+      <li>Documentation overhaul &mdash; new HTML site, search, dark mode, dependency diagram, ERD-style ordering.</li>
+      <li>Added <code>tertiary_pms_id</code> on <code>patients</code> for Dentrix GUID storage.</li>
+      <li>New Denticon endpoints: <code>production_types</code> and <code>appointment_availability</code>.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 style="display:flex;align-items:center;gap:10px"><span class="tag">v2.3</span> <span class="muted" style="font-weight:400;font-size:13px">2025-11-08</span></h4>
+    <ul>
+      <li>Added <code>treatment_supplemental</code>, <code>insurance_verification</code>, <code>scheduled_event</code>, <code>clinic_schedule</code> collections.</li>
+      <li>WritebackMutation: new <code>perioChart</code>, <code>perioTooth</code>, and <code>feeScheduleProcedures</code> mutations.</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 style="display:flex;align-items:center;gap:10px"><span class="tag">v2.2</span> <span class="muted" style="font-weight:400;font-size:13px">2025-06-22</span></h4>
+    <ul>
+      <li>Introduced <code>appointmentAvailability</code> resolver with minute-level slot accuracy &mdash; supersedes <code>apptAvailability</code>.</li>
+      <li><code>WritebackResponse.new_pms_ids</code> (array) replaces deprecated <code>new_pms_id</code> (single).</li>
+    </ul>
+  </div>
+
+  <div class="card">
+    <h4 style="display:flex;align-items:center;gap:10px"><span class="tag">v2.0</span> <span class="muted" style="font-weight:400;font-size:13px">2024-09-30</span></h4>
+    <ul>
+      <li><strong>Breaking:</strong> <code>delta_token</code> now arrives in a final <code>final_metadata</code> stream chunk instead of the <code>X-Delta-Token</code> response header. Set <code>version: 2</code> in your request body.</li>
+      <li>Added <code>X-Large-Sync</code> response header for very large practices.</li>
+      <li>New event payload <code>{"action":"ping"}</code> &mdash; never sent by webhooks, only via long-poll events stream.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="footer-section" style="margin-top:80px;padding-top:32px;border-top:1px solid var(--border);color:var(--text-faint);font-size:13px">
+  <div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:16px">
+    <div>&copy; VeloX Data, Co. &middot; DataStream API Documentation</div>
+    <div>Need help? <a href="mailto:support@veloxdata.co">support@veloxdata.co</a> &middot; <a href="https://www.veloxdata.co" target="_blank" rel="noopener">veloxdata.co</a></div>
+  </div>
+</section>
+<!-- CONTENT_END -->
+  </main>
+
+  <aside class="toc" id="toc">
+    <div class="toc-title">On this page</div>
+    <ul id="tocList"></ul>
+  </aside>
+</div>
+
+<button class="scrolltop" id="scrollTop" aria-label="Scroll to top">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m18 15-6-6-6 6"/></svg>
+</button>
+
+<script>
+// ========== Theme toggle ==========
+const themeBtn=document.getElementById('themeToggle'),iconMoon=document.getElementById('iconMoon'),iconSun=document.getElementById('iconSun');
+function setTheme(t){document.documentElement.setAttribute('data-theme',t);localStorage.setItem('ds-theme',t);iconMoon.style.display=t==='dark'?'':'none';iconSun.style.display=t==='dark'?'none':'';}
+setTheme(localStorage.getItem('ds-theme')||'dark');
+themeBtn.addEventListener('click',()=>setTheme(document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark'));
+
+// ========== Sidebar collapse + mobile toggle ==========
+document.querySelectorAll('.sb-title').forEach(t=>{t.addEventListener('click',()=>{const s=t.parentElement;s.classList.toggle('collapsed');const k='ds-sb-'+(s.querySelector('.sb-title').textContent.trim().split(' ')[0]);localStorage.setItem(k,s.classList.contains('collapsed')?'1':'0');});const k='ds-sb-'+(t.textContent.trim().split(' ')[0]);if(localStorage.getItem(k)==='1')t.parentElement.classList.add('collapsed');});
+const sidebar=document.getElementById('sidebar'),menuToggle=document.getElementById('menuToggle');
+menuToggle&&menuToggle.addEventListener('click',()=>sidebar.classList.toggle('open'));
+sidebar.addEventListener('click',e=>{if(e.target.tagName==='A'&&window.innerWidth<=900)sidebar.classList.remove('open');});
+
+// ========== Code tab switcher (delegated) ==========
+document.addEventListener('click',e=>{
+  const tab=e.target.closest('.codeblock-tabs button');
+  if(tab){const wrap=tab.closest('.codeblock');const lang=tab.dataset.lang;wrap.querySelectorAll('.codeblock-tabs button').forEach(b=>b.classList.toggle('active',b===tab));wrap.querySelectorAll('.codeblock-pane').forEach(p=>p.classList.toggle('active',p.dataset.lang===lang));}
+  const copy=e.target.closest('.copy-btn');
+  if(copy){const wrap=copy.closest('.codeblock');const active=wrap.querySelector('.codeblock-pane.active')||wrap.querySelector('pre');const txt=active.innerText;navigator.clipboard.writeText(txt).then(()=>{copy.classList.add('copied');copy.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="m5 12 5 5L20 7"/></svg>';setTimeout(()=>{copy.classList.remove('copied');copy.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>';},1400);});}
+});
+
+// ========== Build TOC + scrollspy ==========
+const tocList=document.getElementById('tocList'),main=document.getElementById('main');
+function buildToc(){
+  const headings=main.querySelectorAll('h2[id], h3[id]');
+  let html='';
+  headings.forEach(h=>{const lvl=h.tagName==='H3'?'lvl-3':'lvl-2';html+=`<li><a class="${lvl}" href="#${h.id}">${h.textContent.replace(/[#→]/g,'').trim()}</a></li>`;});
+  tocList.innerHTML=html;
+}
+function setupScrollspy(){
+  const tocLinks=tocList.querySelectorAll('a'),sbLinks=document.querySelectorAll('.sb-list a');
+  const ids=[...tocLinks].map(a=>a.getAttribute('href').slice(1));
+  const obs=new IntersectionObserver(entries=>{
+    entries.forEach(en=>{
+      if(en.isIntersecting){
+        const id=en.target.id;
+        tocLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));
+        sbLinks.forEach(a=>a.classList.toggle('active',a.getAttribute('href')==='#'+id));
+      }
+    });
+  },{rootMargin:'-80px 0px -70% 0px',threshold:0});
+  ids.forEach(id=>{const el=document.getElementById(id);if(el)obs.observe(el);});
+}
+
+// ========== Search ==========
+const searchInput=document.getElementById('searchInput'),searchResults=document.getElementById('searchResults');
+let searchIdx=[];
+function buildSearchIndex(){
+  searchIdx=[];
+  main.querySelectorAll('h1[id],h2[id],h3[id],h4[id]').forEach(h=>{
+    const sec=h.closest('section');const secTitle=sec?sec.querySelector('h2')?.textContent.trim()||'':'';
+    searchIdx.push({title:h.textContent.replace(/[#→]/g,'').trim(),id:h.id,section:secTitle&&secTitle!==h.textContent.trim()?secTitle:'',type:h.tagName.toLowerCase()});
+  });
+  main.querySelectorAll('.endpoint-path').forEach(p=>{
+    const ep=p.closest('.endpoint');if(!ep||!ep.id)return;
+    const method=ep.querySelector('.badge')?.textContent.trim()||'';
+    searchIdx.push({title:method+' '+p.textContent.trim(),id:ep.id,section:'Endpoint',type:'endpoint'});
+  });
+  main.querySelectorAll('.coll').forEach(c=>{
+    const id=c.id||c.querySelector('summary')?.id;const name=c.querySelector('.coll-name')?.textContent.trim();
+    if(id&&name)searchIdx.push({title:name,id:id,section:'Collection',type:'collection'});
+  });
+}
+searchInput.addEventListener('input',e=>{
+  const q=e.target.value.toLowerCase().trim();
+  if(!q){searchResults.classList.remove('open');return;}
+  const matches=searchIdx.filter(x=>x.title.toLowerCase().includes(q)||x.section.toLowerCase().includes(q)).slice(0,18);
+  if(!matches.length){searchResults.innerHTML='<a style="cursor:default;pointer-events:none">No matches.</a>';searchResults.classList.add('open');return;}
+  searchResults.innerHTML=matches.map(m=>`<a href="#${m.id}"><div>${m.title}</div>${m.section?`<div class="sr-section">${m.section}</div>`:''}</a>`).join('');
+  searchResults.classList.add('open');
+});
+searchInput.addEventListener('blur',()=>setTimeout(()=>searchResults.classList.remove('open'),180));
+searchInput.addEventListener('focus',e=>{if(e.target.value)searchResults.classList.add('open');});
+document.addEventListener('keydown',e=>{if((e.metaKey||e.ctrlKey)&&e.key==='k'){e.preventDefault();searchInput.focus();searchInput.select();}});
+
+// ========== Scroll-to-top ==========
+const scTop=document.getElementById('scrollTop');
+window.addEventListener('scroll',()=>scTop.classList.toggle('show',window.scrollY>800));
+scTop.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+
+// Init after content injection
+window.addEventListener('DOMContentLoaded',()=>{buildToc();setupScrollspy();buildSearchIndex();});
+</script>
+</body>
+</html>
